@@ -1,67 +1,29 @@
 /**
  * @jest-environment node
  */
-/**
- * Tests for newsletter subscribe endpoint:
- * - Zod schema validation
- * - POST route handler ALTCHA bot protection
- */
-
+import { verifyAltcha } from '@/lib/altcha';
+import { ListmonkError, subscribe } from '@/lib/listmonk';
 import { newsletterSubscribeSchema } from '@/lib/newsletter-schema';
 
-// ---------------------------------------------------------------------------
-// Mocks (needed by the POST route handler tests below)
-// ---------------------------------------------------------------------------
+import { POST } from '@/app/api/newsletter/subscribe/route';
+
+const mockEnv = { listId: '1' as string | undefined };
 
 jest.mock('@/constant/env', () => ({
-  get altchaHmacSecret() {
-    return process.env.ALTCHA_HMAC_SECRET;
-  },
-  get listmonkBaseUrl() {
-    return process.env.LISTMONK_BASE_URL;
-  },
-  get listmonkApiUser() {
-    return process.env.LISTMONK_API_USER;
-  },
-  get listmonkApiKey() {
-    return process.env.LISTMONK_API_KEY;
-  },
   get listmonkListId() {
-    return process.env.LISTMONK_LIST_ID;
+    return mockEnv.listId;
   },
 }));
 
-// altcha-lib (v2): verifySolution is controlled per-test
-jest.mock('altcha-lib', () => ({
-  verifySolution: jest.fn(),
-}));
+jest.mock('@/lib/altcha', () => ({ verifyAltcha: jest.fn() }));
 
-jest.mock('altcha-lib/frameworks/shared', () => ({
-  deriveHmacKeySecret: jest.fn(),
-}));
-
-// listmonk client wrapper
 jest.mock('@/lib/listmonk', () => ({
-  createSubscriber: jest.fn(),
-  ListmonkError: class ListmonkError extends Error {
-    public readonly status: number;
-    public readonly responseBody: unknown;
-    constructor(message: string, status: number, responseBody: unknown) {
-      super(message);
-      this.name = 'ListmonkError';
-      this.status = status;
-      this.responseBody = responseBody;
-    }
-  },
+  ...jest.requireActual('@/lib/listmonk'),
+  subscribe: jest.fn(),
 }));
 
-// POST handler — imported once after all mocks are set up
-let POST: (request: Request) => Promise<Response>;
-
-beforeAll(async () => {
-  const mod = await import('@/app/api/newsletter/subscribe/route');
-  POST = mod.POST;
-});
+const verifyAltchaMock = jest.mocked(verifyAltcha);
+const subscribeMock = jest.mocked(subscribe);
 
 // Valid ALTCHA payload: Base64-encoded JSON with {challenge, solution}
 // Schema requires min(100) chars + valid Base64-JSON structure.
@@ -342,191 +304,153 @@ describe('Newsletter Subscribe Validation', () => {
 // POST route — ALTCHA bot protection
 // ---------------------------------------------------------------------------
 
-describe('POST /api/newsletter/subscribe — ALTCHA bot protection', () => {
-  beforeEach(async () => {
-    jest.resetAllMocks();
-    process.env.ALTCHA_HMAC_SECRET = 'test-secret-hex';
-    process.env.LISTMONK_BASE_URL = 'http://listmonk.test';
-    process.env.LISTMONK_API_USER = 'api';
-    process.env.LISTMONK_API_KEY = 'key';
-    process.env.LISTMONK_LIST_ID = '1';
+describe('POST /api/newsletter/subscribe', () => {
+  let requestCount = 0;
 
-    const { deriveHmacKeySecret } =
-      await import('altcha-lib/frameworks/shared');
-    (deriveHmacKeySecret as jest.Mock).mockResolvedValue('derived-secret');
-  });
-
-  afterEach(() => {
-    delete process.env.ALTCHA_HMAC_SECRET;
-    delete process.env.LISTMONK_BASE_URL;
-    delete process.env.LISTMONK_API_USER;
-    delete process.env.LISTMONK_API_KEY;
-    delete process.env.LISTMONK_LIST_ID;
-  });
-
-  function makeRequest(body: object, ip = '1.2.3.4') {
+  function makeRequest(
+    body: unknown,
+    {
+      ip = `10.0.0.${++requestCount}`,
+      forwardedFor = ip,
+    }: { ip?: string; forwardedFor?: string } = {},
+  ) {
     return new Request('http://localhost/api/newsletter/subscribe', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-forwarded-for': ip,
+        'x-forwarded-for': forwardedFor,
       },
-      body: JSON.stringify(body),
+      body: typeof body === 'string' ? body : JSON.stringify(body),
     });
   }
 
-  it('returns 400 "Bot verification failed" when verifySolution returns false', async () => {
-    const { verifySolution } = await import('altcha-lib');
-    (verifySolution as jest.Mock).mockResolvedValueOnce(false);
+  function validBody(email = `user${++requestCount}@example.com`) {
+    return { email, altcha: VALID_ALTCHA_PAYLOAD, privacy: true };
+  }
 
-    const res = await POST(
-      makeRequest(
-        {
-          email: 'bot@example.com',
-          altcha: VALID_ALTCHA_PAYLOAD,
-          privacy: true,
-        },
-        '10.0.0.1',
-      ),
-    );
+  const consoleError = jest.fn();
 
-    expect(res.status).toBe(400);
-    const json = await res.json();
-    expect(json.error).toMatch(/bot verification failed/i);
-    const { createSubscriber } = await import('@/lib/listmonk');
-    expect(createSubscriber).not.toHaveBeenCalled();
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(consoleError);
+    mockEnv.listId = '1';
+    verifyAltchaMock.mockReset().mockResolvedValue(true);
+    subscribeMock.mockReset().mockResolvedValue('created');
+    consoleError.mockReset();
   });
 
-  it('returns 400 "Bot verification failed" when ALTCHA_HMAC_SECRET is not configured', async () => {
-    delete process.env.ALTCHA_HMAC_SECRET;
-
-    const res = await POST(
-      makeRequest(
-        {
-          email: 'hacker@example.com',
-          altcha: VALID_ALTCHA_PAYLOAD,
-          privacy: true,
-        },
-        '10.0.0.2',
-      ),
-    );
-
-    expect(res.status).toBe(400);
-    const json = await res.json();
-    expect(json.error).toMatch(/bot verification failed/i);
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  it('returns 400 "Bot verification failed" when payload is too short (< 100 chars)', async () => {
-    const res = await POST(
-      // bypass schema by posting raw — schema alone would also reject, but this tests the route layer
-      makeRequest(
-        { email: 'x@example.com', altcha: 'tooshort', privacy: true },
-        '10.0.0.3',
-      ),
+  it('subscribes a verified, normalised email to the configured list', async () => {
+    const response = await POST(
+      makeRequest({ ...validBody(), email: '  New.User@Example.COM ' }),
     );
 
-    // Schema rejects first (400 invalid input), which is fine — bot still blocked
-    expect(res.status).toBe(400);
-    const { createSubscriber } = await import('@/lib/listmonk');
-    expect(createSubscriber).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(subscribeMock).toHaveBeenCalledWith('new.user@example.com', 1);
   });
 
-  it('calls listmonk and returns 200 when verifySolution returns true', async () => {
-    const { verifySolution } = await import('altcha-lib');
-    (verifySolution as jest.Mock).mockResolvedValueOnce({ verified: true });
+  it.each([
+    'created',
+    'resubscribed',
+    'already-confirmed',
+    'blocklisted',
+  ] as const)(
+    'returns the same response when the outcome is %s',
+    async (outcome) => {
+      subscribeMock.mockResolvedValue(outcome);
 
-    const { createSubscriber } = await import('@/lib/listmonk');
-    (createSubscriber as jest.Mock).mockResolvedValueOnce({
-      id: 123,
-      uuid: 'sub-uuid',
-      email: 'user@example.com',
-      name: 'user@example.com',
-      status: 'enabled',
-    });
+      const response = await POST(makeRequest(validBody()));
 
-    const res = await POST(
-      makeRequest(
-        {
-          email: 'user@example.com',
-          altcha: VALID_ALTCHA_PAYLOAD,
-          privacy: true,
-        },
-        '10.0.0.4',
-      ),
-    );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        message:
+          'Thank you! Please check your inbox and confirm your subscription.',
+      });
+    },
+  );
 
-    expect(res.status).toBe(200);
-    const json = await res.json();
-    expect(json.message).toMatch(/confirm/i);
-    expect(createSubscriber).toHaveBeenCalledTimes(1);
+  it('rejects failed bot verification without contacting listmonk', async () => {
+    verifyAltchaMock.mockResolvedValue(false);
+
+    const response = await POST(makeRequest(validBody()));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'Bot verification failed' });
+    expect(subscribeMock).not.toHaveBeenCalled();
   });
 
-  it('returns 200 with generic message when listmonk reports duplicate (409)', async () => {
-    const { verifySolution } = await import('altcha-lib');
-    (verifySolution as jest.Mock).mockResolvedValueOnce({ verified: true });
-
-    const { createSubscriber, ListmonkError } = await import('@/lib/listmonk');
-    (createSubscriber as jest.Mock).mockRejectedValueOnce(
-      new ListmonkError('dup', 409, {}),
+  it('validates input before verifying the bot challenge', async () => {
+    const response = await POST(
+      makeRequest({ ...validBody(), privacy: false }),
     );
 
-    const res = await POST(
-      makeRequest(
-        {
-          email: 'dup@example.com',
-          altcha: VALID_ALTCHA_PAYLOAD,
-          privacy: true,
-        },
-        '10.0.0.6',
-      ),
-    );
-
-    expect(res.status).toBe(200);
-    const json = await res.json();
-    expect(String(json.message)).toMatch(/thank you/i);
+    expect(response.status).toBe(400);
+    expect(verifyAltchaMock).not.toHaveBeenCalled();
   });
 
-  it('returns 500 when listmonk returns 400 from createSubscriber', async () => {
-    const { verifySolution } = await import('altcha-lib');
-    (verifySolution as jest.Mock).mockResolvedValueOnce({ verified: true });
+  it('returns 400 for malformed JSON', async () => {
+    const response = await POST(makeRequest('{'));
 
-    const { createSubscriber, ListmonkError } = await import('@/lib/listmonk');
-    (createSubscriber as jest.Mock).mockRejectedValueOnce(
-      new ListmonkError('bad', 400, { reason: 'validation' }),
-    );
-
-    const res = await POST(
-      makeRequest(
-        {
-          email: 'bad@example.com',
-          altcha: VALID_ALTCHA_PAYLOAD,
-          privacy: true,
-        },
-        '10.0.0.7',
-      ),
-    );
-
-    expect(res.status).toBe(500);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'Invalid JSON' });
   });
 
-  it('returns 400 for missing privacy consent before ALTCHA check runs', async () => {
-    const { verifySolution } = await import('altcha-lib');
+  it('returns 500 without a valid list id', async () => {
+    mockEnv.listId = 'abc';
 
-    const res = await POST(
-      makeRequest(
-        {
-          email: 'user@example.com',
-          altcha: VALID_ALTCHA_PAYLOAD,
-          privacy: false,
-        },
-        '10.0.0.5',
-      ),
+    const response = await POST(makeRequest(validBody()));
+
+    expect(response.status).toBe(500);
+  });
+
+  it('returns 500 and logs no address when listmonk fails', async () => {
+    subscribeMock.mockRejectedValue(
+      new ListmonkError('Listmonk request failed: 503', 503, {
+        message: 'down',
+      }),
     );
+    const body = validBody();
 
-    expect(res.status).toBe(400);
-    // verifySolution must never be called if privacy is not accepted
-    expect(verifySolution).not.toHaveBeenCalled();
-    const { createSubscriber } = await import('@/lib/listmonk');
-    expect(createSubscriber).not.toHaveBeenCalled();
+    const response = await POST(makeRequest(body));
+
+    expect(response.status).toBe(500);
+    expect(consoleError).toHaveBeenCalled();
+    expect(JSON.stringify(consoleError.mock.calls)).not.toContain(body.email);
+  });
+
+  it('only contacts listmonk once per address within the throttle window', async () => {
+    const body = validBody();
+
+    const first = await POST(makeRequest(body));
+    const second = await POST(makeRequest(body));
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(subscribeMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('limits attempts per client IP, counting invalid requests', async () => {
+    const ip = '203.0.113.7';
+    for (let attempt = 0; attempt < 10; attempt++) {
+      expect((await POST(makeRequest({}, { ip }))).status).toBe(400);
+    }
+
+    expect((await POST(makeRequest(validBody(), { ip }))).status).toBe(429);
+  });
+
+  it('keys the limit on the proxy-appended address, not a spoofed one', async () => {
+    const ip = '198.51.100.9';
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await POST(
+        makeRequest({}, { forwardedFor: `192.0.2.${attempt}, ${ip}` }),
+      );
+    }
+
+    const response = await POST(
+      makeRequest(validBody(), { forwardedFor: `192.0.2.99, ${ip}` }),
+    );
+    expect(response.status).toBe(429);
   });
 });

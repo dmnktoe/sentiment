@@ -2,7 +2,10 @@ import React, { RefObject } from 'react';
 
 import clsxm from '@/lib/clsxm';
 
-interface ParagraphProps {
+interface ParagraphProps extends Omit<
+  React.HTMLAttributes<HTMLParagraphElement>,
+  'color'
+> {
   children: React.ReactNode;
   className?: string;
   color?: 'default' | 'light';
@@ -20,9 +23,11 @@ export const Paragraph = ({
   margin = true,
   size = 'base',
   ref,
+  ...props
 }: ParagraphProps) => {
   return (
     <p
+      {...props}
       className={clsxm(className, {
         'text-text': color === 'default',
         'text-tertiary': color === 'light',

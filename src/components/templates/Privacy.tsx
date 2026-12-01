@@ -93,8 +93,8 @@ export default function Privacy() {
           </Paragraph>
           <Paragraph>
             Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO i. V. m. § 25 Abs. 1
-            TTDSG für optionale Cookies; Art. 6 Abs. 1 lit. f DSGVO i. V. m. §
-            25 Abs. 2 Nr. 2 TTDSG für technisch notwendige Cookies.
+            TDDDG für optionale Cookies; Art. 6 Abs. 1 lit. f DSGVO i. V. m. §
+            25 Abs. 2 Nr. 2 TDDDG für technisch notwendige Cookies.
           </Paragraph>
 
           <Title size='five' className='mt-12'>
@@ -118,7 +118,65 @@ export default function Privacy() {
           </List>
 
           <Title size='five' className='mt-12'>
-            5. Weitergabe von Daten
+            5. Newsletter
+          </Title>
+          <Paragraph>
+            Wenn Sie unseren Newsletter abonnieren, verarbeiten wir Ihre
+            E-Mail-Adresse, um Ihnen Neuigkeiten aus dem Forschungsprojekt
+            SENTIMENT zuzusenden. Weitere Angaben sind nicht erforderlich. Aus
+            dem Teil der E-Mail-Adresse vor dem @-Zeichen wird automatisch ein
+            Anzeigename gebildet.
+          </Paragraph>
+          <Paragraph>
+            Wir verwenden das Double-Opt-in-Verfahren: Nach der Anmeldung
+            erhalten Sie eine E-Mail mit einem Bestätigungslink. Erst nach Ihrer
+            Bestätigung erhalten Sie den Newsletter. Zum Nachweis Ihrer
+            Einwilligung speichern wir den Zeitpunkt der Anmeldung und der
+            Bestätigung.
+          </Paragraph>
+          <Paragraph>
+            Der Newsletter wird mit der Open-Source-Software listmonk versendet,
+            die wir selbst auf den unter Ziffer 2 genannten Servern der Hetzner
+            Online GmbH in Deutschland betreiben. Für die Zustellung der E-Mails
+            setzen wir einen E-Mail-Versanddienstleister als Auftragsverarbeiter
+            ein. Öffnungen und Klicks werten wir nicht für einzelne
+            Empfängerinnen und Empfänger aus.
+          </Paragraph>
+          <Paragraph>
+            Zum Schutz vor automatisierten Anmeldungen verwenden wir ALTCHA. Ihr
+            Browser löst dabei eine Rechenaufgabe, deren Ergebnis unser Server
+            prüft. Es werden keine Cookies gesetzt und keine Daten an Dritte
+            übermittelt. Um Missbrauch zu begrenzen, halten wir Ihre IP-Adresse
+            und Ihre E-Mail-Adresse für höchstens 15 Minuten im Arbeitsspeicher
+            des Servers vor und zählen damit die Anmeldeversuche.
+          </Paragraph>
+          <Paragraph>
+            Sie können Ihre Einwilligung jederzeit widerrufen, zum Beispiel über
+            den Abmeldelink in jeder Newsletter-E-Mail oder per E-Mail an die im{' '}
+            <Link href='/legal-notice' variant='underline'>
+              Impressum
+            </Link>{' '}
+            genannte Adresse. Die Rechtmäßigkeit der bis zum Widerruf erfolgten
+            Verarbeitung bleibt davon unberührt. Ihre E-Mail-Adresse speichern
+            wir, bis Sie den Newsletter abbestellen. Danach löschen wir sie,
+            soweit wir sie nicht in einer Sperrliste aufbewahren müssen, um eine
+            erneute Zusendung auszuschließen.
+          </Paragraph>
+          <Paragraph>Rechtsgrundlage:</Paragraph>
+          <List>
+            <ListItem>
+              Art. 6 Abs. 1 lit. a DSGVO (Einwilligung) für den Versand des
+              Newsletters
+            </ListItem>
+            <ListItem>
+              Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am Nachweis der
+              Einwilligung und am Schutz vor missbräuchlichen Anmeldungen) für
+              die Protokollierung und den Bot-Schutz
+            </ListItem>
+          </List>
+
+          <Title size='five' className='mt-12'>
+            6. Weitergabe von Daten
           </Title>
           <Paragraph>
             Eine Übermittlung Ihrer personenbezogenen Daten an Dritte findet
@@ -133,7 +191,7 @@ export default function Privacy() {
           </List>
 
           <Title size='five' className='mt-12'>
-            6. Dauer der Speicherung
+            7. Dauer der Speicherung
           </Title>
           <Paragraph>
             Personenbezogene Daten werden nur so lange gespeichert, wie dies für
@@ -143,7 +201,7 @@ export default function Privacy() {
           </Paragraph>
 
           <Title size='five' className='mt-12'>
-            7. Rechte der betroffenen Person
+            8. Rechte der betroffenen Person
           </Title>
           <Paragraph>Sie haben jederzeit folgende Rechte:</Paragraph>
           <List>
@@ -165,7 +223,7 @@ export default function Privacy() {
           </Paragraph>
 
           <Title size='five' className='mt-12'>
-            8. Beschwerderecht bei der Aufsichtsbehörde
+            9. Beschwerderecht bei der Aufsichtsbehörde
           </Title>
           <Paragraph>
             Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde
@@ -173,7 +231,7 @@ export default function Privacy() {
           </Paragraph>
 
           <Title size='five' className='mt-12'>
-            9. Automatisierte Entscheidungsfindung / Profiling
+            10. Automatisierte Entscheidungsfindung / Profiling
           </Title>
           <Paragraph>
             Eine automatisierte Entscheidungsfindung oder ein Profiling findet
@@ -181,7 +239,7 @@ export default function Privacy() {
           </Paragraph>
 
           <Title size='five' className='mt-12'>
-            10. Änderung dieser Datenschutzerklärung
+            11. Änderung dieser Datenschutzerklärung
           </Title>
           <Paragraph>
             Wir behalten uns vor, diese Datenschutzerklärung anzupassen, um sie
