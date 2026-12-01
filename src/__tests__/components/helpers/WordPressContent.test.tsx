@@ -1,0 +1,87 @@
+import { render, screen } from '@testing-library/react';
+
+import WordPressContent from '@/components/helpers/WordPressContent';
+
+jest.mock('@/constant/env', () => ({
+  siteUrl: 'https://project-sentiment.org',
+}));
+
+describe('WordPressContent', () => {
+  it('renders paragraphs with inline formatting', () => {
+    render(<WordPressContent html='<p>Hello <strong>world</strong></p>' />);
+
+    expect(screen.getByText('world').tagName).toBe('STRONG');
+    expect(screen.getByText(/Hello/).tagName).toBe('P');
+  });
+
+  it('demotes h1 and keeps the level of other headings', () => {
+    render(<WordPressContent html='<h1>One</h1><h3>Three</h3>' />);
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'One' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Three' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders ordered and unordered lists', () => {
+    const { container } = render(
+      <WordPressContent html='<ul><li>a</li></ul><ol><li>b</li></ol>' />,
+    );
+
+    expect(container.querySelector('ul')).toHaveClass('list-disc');
+    expect(container.querySelector('ol')).toHaveClass('list-decimal');
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('opens external links in a new tab', () => {
+    render(
+      <WordPressContent html='<p><a href="https://chi2025.acm.org">CHI</a></p>' />,
+    );
+
+    const link = screen.getByRole('link', { name: 'CHI' });
+    expect(link).toHaveAttribute('href', 'https://chi2025.acm.org');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('turns absolute links to this site into internal links', () => {
+    render(
+      <WordPressContent html='<p><a href="https://project-sentiment.org/articles/a">A</a> <a href="/team">Team</a></p>' />,
+    );
+
+    expect(screen.getByRole('link', { name: 'A' })).toHaveAttribute(
+      'href',
+      '/articles/a',
+    );
+    expect(screen.getByRole('link', { name: 'A' })).not.toHaveAttribute(
+      'target',
+    );
+    expect(screen.getByRole('link', { name: 'Team' })).toHaveAttribute(
+      'href',
+      '/team',
+    );
+  });
+
+  it('renders sized images through next/image and keeps unsized ones native', () => {
+    render(
+      <WordPressContent html='<figure><img src="https://cms.example.org/wp-content/uploads/a.jpg" alt="Sized" width="800" height="600"><figcaption>Caption</figcaption></figure><img src="https://cms.example.org/b.svg" alt="Unsized">' />,
+    );
+
+    expect(screen.getByAltText('Sized').getAttribute('src')).toContain(
+      '/_next/image',
+    );
+    expect(screen.getByAltText('Unsized')).toHaveAttribute(
+      'src',
+      'https://cms.example.org/b.svg',
+    );
+    expect(screen.getByText('Caption')).toHaveClass('text-tertiary');
+  });
+
+  it('renders nothing for empty content', () => {
+    const { container } = render(<WordPressContent html='' />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+});

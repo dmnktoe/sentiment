@@ -1,9 +1,8 @@
-export function formatDate(dateString: Date) {
-  const date = new Date(dateString);
-  const options: Intl.DateTimeFormatOptions = {
+export function formatDate(date: string | Date) {
+  return new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  };
-  return date.toLocaleDateString('en-US', options);
+    timeZone: 'Europe/Berlin',
+  });
 }

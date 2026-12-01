@@ -1,41 +1,20 @@
-import { fetchAPI } from '@/lib/fetch-api';
+import type { Metadata } from 'next';
+
+import { getArticles, getCategories } from '@/lib/wordpress';
 
 import ArticleList from '@/components/templates/ArticleList';
 
-import { Article } from '@/types/Article';
-
-const ARTICLES_PATH = '/articles';
-
-const QUERY = {
-  populate: ['image'],
-  sort: 'createdAt:desc',
+export const metadata: Metadata = {
+  title: 'Articles - Digital. Secure. Sovereign.',
+  description:
+    'News and research updates from SENTIMENT, part of the German government\'s research framework program on IT security "Digital. Secure. Sovereign".',
 };
 
-async function fetchData(path: string) {
-  try {
-    const data = await fetchAPI(path, QUERY);
-    return data.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw new Error(`Failed to fetch data from ${path}: ${error.message}`);
-    } else {
-      throw new Error(
-        `Failed to fetch data from ${path} due to an unknown error.`,
-      );
-    }
-  }
-}
-
-export async function generateMetadata() {
-  const articles: Article[] = await fetchData(ARTICLES_PATH);
-  return {
-    title: `All (News) Articles (${articles.length}) - Digital. Secure. Sovereign.`,
-    description:
-      'Part of the German government\'s research framework program on IT security "Digital. Secure. Sovereign".',
-  };
-}
-
 export default async function ArticlesPage() {
-  const articles: Article[] = await fetchData(ARTICLES_PATH);
-  return <ArticleList articles={articles} />;
+  const [articles, categories] = await Promise.all([
+    getArticles(),
+    getCategories(),
+  ]);
+
+  return <ArticleList articles={articles} categories={categories} />;
 }

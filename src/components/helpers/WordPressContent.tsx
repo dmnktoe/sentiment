@@ -1,0 +1,107 @@
+import { isTag } from 'domhandler';
+import parse, {
+  type DOMNode,
+  domToReact,
+  type HTMLReactParserOptions,
+} from 'html-react-parser';
+import Image from 'next/image';
+
+import { Link } from '@/components/ui/Link';
+import { List, ListItem } from '@/components/ui/List';
+import { Paragraph, Title } from '@/components/ui/typography';
+
+import { siteUrl } from '@/constant/env';
+
+const HEADINGS = {
+  h1: { renderAs: 'h2', size: 'three' },
+  h2: { renderAs: 'h2', size: 'three' },
+  h3: { renderAs: 'h3', size: 'four' },
+  h4: { renderAs: 'h4', size: 'five' },
+  h5: { renderAs: 'h5', size: 'five' },
+  h6: { renderAs: 'h6', size: 'five' },
+} as const;
+
+function isHeading(name: string): name is keyof typeof HEADINGS {
+  return name in HEADINGS;
+}
+
+function localHref(href: string): string | null {
+  if (href.startsWith('/') || href.startsWith('#')) return href;
+  if (siteUrl && href.startsWith(siteUrl)) {
+    return href.slice(siteUrl.replace(/\/+$/, '').length) || '/';
+  }
+  return null;
+}
+
+function dimension(value: string | undefined): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+const options: HTMLReactParserOptions = {
+  replace(node) {
+    if (!isTag(node)) return;
+
+    const children = () => domToReact(node.children as DOMNode[], options);
+
+    if (isHeading(node.name)) {
+      const { renderAs, size } = HEADINGS[node.name];
+      return (
+        <Title renderAs={renderAs} size={size}>
+          {children()}
+        </Title>
+      );
+    }
+
+    switch (node.name) {
+      case 'p':
+        return <Paragraph className='font-primary'>{children()}</Paragraph>;
+      case 'ul':
+        return <List>{children()}</List>;
+      case 'ol':
+        return <List ordered>{children()}</List>;
+      case 'li':
+        return <ListItem>{children()}</ListItem>;
+      case 'figcaption':
+        return (
+          <figcaption className='mt-2 text-sm text-tertiary'>
+            {children()}
+          </figcaption>
+        );
+      case 'a': {
+        const { href } = node.attribs;
+        if (!href) return;
+        const local = localHref(href);
+        return local ? (
+          <Link href={local} variant='underline'>
+            {children()}
+          </Link>
+        ) : (
+          <Link href={href} external variant='underline'>
+            {children()}
+          </Link>
+        );
+      }
+      case 'img': {
+        const { src, alt = '' } = node.attribs;
+        const width = dimension(node.attribs.width);
+        const height = dimension(node.attribs.height);
+        if (!src || !width || !height) return;
+        return (
+          <Image
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            sizes='(min-width: 640px) 75vw, 100vw'
+            className='h-auto w-full'
+          />
+        );
+      }
+    }
+  },
+};
+
+export default function WordPressContent({ html }: { html: string }) {
+  return <>{parse(html, options)}</>;
+}

@@ -9,14 +9,9 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // In production, you could send error to error reporting service like Sentry
-
-  // Check if error is related to Strapi/CMS
   const isCMSError =
-    error.message.includes('Failed to fetch') ||
-    error.message.includes('server is running') ||
-    error.message.includes('Bad Gateway') ||
-    error.message.includes('cms.project-sentiment.org');
+    error.message.startsWith('CMS ') ||
+    error.message.includes('Failed to fetch');
 
   if (isCMSError) {
     return (

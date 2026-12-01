@@ -1,14 +1,12 @@
-import { Key } from 'react';
-
 import { Container } from '@/components/layout/Container';
 import ArticleCard from '@/components/templates/ArticleCard';
 import { Link } from '@/components/ui/Link';
 import { Title } from '@/components/ui/typography/Title';
 
-import { Article } from '@/types/Article';
+import type { ArticleSummary } from '@/types/Article';
 
 interface LatestWidgetProps {
-  articles: Article[];
+  articles: ArticleSummary[];
 }
 
 export default function LatestWidget({ articles }: LatestWidgetProps) {
@@ -25,16 +23,8 @@ export default function LatestWidget({ articles }: LatestWidgetProps) {
               </div>
             </div>
             <div className='flex flex-col gap-4'>
-              {articles.map((article, index) => (
-                <ArticleCard
-                  key={index as Key}
-                  title={article.title}
-                  createdAt={article.createdAt}
-                  slug={article.slug}
-                  description={article.description}
-                  tags={article.tags}
-                  author={article.author}
-                />
+              {articles.map((article) => (
+                <ArticleCard key={article.id} article={article} />
               ))}
             </div>
             <div className='mt-8 flex justify-start'>
