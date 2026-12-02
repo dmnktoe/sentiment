@@ -40,10 +40,22 @@ describe('WordPressContent', () => {
       <WordPressContent html='<p><a href="https://chi2025.acm.org">CHI</a></p>' />,
     );
 
-    const link = screen.getByRole('link', { name: 'CHI' });
+    const link = screen.getByRole('link', { name: 'CHI (opens in a new tab)' });
     expect(link).toHaveAttribute('href', 'https://chi2025.acm.org');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('opens mail and phone links in place', () => {
+    render(
+      <WordPressContent html='<p><a href="mailto:team@example.org">Mail</a> <a href="tel:+49123">Call</a></p>' />,
+    );
+
+    for (const name of ['Mail', 'Call']) {
+      const link = screen.getByRole('link', { name });
+      expect(link).not.toHaveAttribute('target');
+      expect(link).toHaveClass('underline');
+    }
   });
 
   it('turns absolute links to this site into internal links', () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { wpGet, wpGetAll } from '@/lib/wordpress/client';
+import { WordPressRequestError, wpGet, wpGetAll } from '@/lib/wordpress/client';
 import {
   articleSchema,
   articleSlugSchema,
@@ -11,6 +11,8 @@ import {
   siteSettingsSchema,
   termSchema,
 } from '@/lib/wordpress/schema';
+
+import { cmsRevalidateSecret } from '@/constant/env';
 
 import type { Article, ArticleSummary } from '@/types/Article';
 import type { Homepage } from '@/types/Homepage';
@@ -61,6 +63,23 @@ export async function getArticle(slug: string): Promise<Article | null> {
     query: { ...POST_QUERY, slug },
   });
   return article ?? null;
+}
+
+export async function getArticlePreview(id: number): Promise<Article | null> {
+  if (!cmsRevalidateSecret) {
+    throw new Error('CMS_REVALIDATE_SECRET is not configured');
+  }
+
+  try {
+    return await wpGet(`/sentiment/v1/preview/${id}`, articleSchema, {
+      bearer: cmsRevalidateSecret,
+    });
+  } catch (error) {
+    if (error instanceof WordPressRequestError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function getArticleSlugs(): Promise<string[]> {

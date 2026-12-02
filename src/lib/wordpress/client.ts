@@ -15,10 +15,17 @@ const MAX_PER_PAGE = 100;
 
 type Query = Record<string, string | number | undefined>;
 
-interface RequestOptions {
+interface CachedRequestOptions {
   scope: CacheScope;
   query?: Query;
 }
+
+interface UncachedRequestOptions {
+  bearer: string;
+  query?: Query;
+}
+
+type RequestOptions = CachedRequestOptions | UncachedRequestOptions;
 
 export class WordPressRequestError extends Error {
   constructor(
@@ -42,15 +49,29 @@ function buildUrl(path: string, query: Query = {}): string {
   return url.toString();
 }
 
+function requestInit(options: RequestOptions): RequestInit {
+  if ('scope' in options) {
+    return {
+      headers: { Accept: 'application/json' },
+      next: { revalidate: REVALIDATE_SECONDS, tags: [cacheTag(options.scope)] },
+    };
+  }
+
+  return {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${options.bearer}`,
+    },
+    cache: 'no-store',
+  };
+}
+
 async function request(
   path: string,
-  { scope, query }: RequestOptions,
+  options: RequestOptions,
 ): Promise<Response> {
-  const url = buildUrl(path, query);
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-    next: { revalidate: REVALIDATE_SECONDS, tags: [cacheTag(scope)] },
-  });
+  const url = buildUrl(path, options.query);
+  const response = await fetch(url, requestInit(options));
 
   if (!response.ok) {
     throw new WordPressRequestError(response.status, url);

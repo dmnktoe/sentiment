@@ -5,6 +5,7 @@ The SENTIMENT frontend reads its content from a headless WordPress at `admin.pro
 - uses the classic editor, limited to what the website renders: paragraphs, headings 2–4, bold, italic, lists, links and images, previewed in the website's typography
 - adds an **Article** box below the editor with the description (the excerpt) and the authors (`meta.sentiment_authors` in the REST API)
 - brands the backend: SENTIMENT colour scheme, login page with logo, dashboard with shortcuts and update status, "Articles" instead of "Posts", website favicon
+- opens **Preview** in the real website: a signed link (valid for 24 hours, one article) to `/preview/<id>`, which loads the draft, including unsaved changes to published articles, from a protected endpoint
 - redirects permalinks of published articles, pages and categories to the frontend (302) and every other public WordPress URL to the admin
 - tells the frontend to refresh its cache (`POST /api/revalidate`) whenever published posts, pages, categories, tags or the site title/tagline change
 - disables XML-RPC, comments, pingbacks, oEmbed, core sitemaps, post formats, the theme/plugin file editor, the Appearance menu and the public users endpoint
@@ -44,7 +45,9 @@ CMS_API_URL=https://admin.project-sentiment.org
 CMS_REVALIDATE_SECRET=<same value as in the plugin settings>
 ```
 
-The GitHub Actions secret `CMS_API_URL` needs the same value, because the build fetches content.
+The GitHub Actions secret `CMS_API_URL` needs the same value, because the build fetches content. Use the public HTTPS URL rather than an internal Docker hostname: Next.js refuses to optimise images from private IP addresses.
+
+The shared secret also signs preview links and authorises `GET /wp-json/sentiment/v1/preview/<id>`, so changing it in one place requires changing it in the other.
 
 Content is cached for an hour and refreshed immediately on every change. Failed revalidation calls appear in the plugin's status and in the PHP error log as `[sentiment] Revalidation of … failed`.
 

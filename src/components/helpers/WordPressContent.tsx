@@ -12,6 +12,9 @@ import { Paragraph, Title } from '@/components/ui/typography';
 
 import { siteUrl } from '@/constant/env';
 
+const UNDERLINE_LINK =
+  'text-text underline underline-offset-4 transition-colors duration-200 hover:text-secondary';
+
 const HEADINGS = {
   h1: { renderAs: 'h2', size: 'three' },
   h2: { renderAs: 'h2', size: 'three' },
@@ -72,13 +75,24 @@ const options: HTMLReactParserOptions = {
         const { href } = node.attribs;
         if (!href) return;
         const local = localHref(href);
-        return local ? (
-          <Link href={local} variant='underline'>
-            {children()}
-          </Link>
-        ) : (
+        if (local) {
+          return (
+            <Link href={local} variant='underline'>
+              {children()}
+            </Link>
+          );
+        }
+        if (/^(mailto|tel):/i.test(href)) {
+          return (
+            <a href={href} className={UNDERLINE_LINK}>
+              {children()}
+            </a>
+          );
+        }
+        return (
           <Link href={href} external variant='underline'>
             {children()}
+            <span className='sr-only'> (opens in a new tab)</span>
           </Link>
         );
       }

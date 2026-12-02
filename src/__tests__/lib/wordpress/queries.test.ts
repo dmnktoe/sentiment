@@ -1,5 +1,6 @@
 import {
   getArticle,
+  getArticlePreview,
   getArticles,
   getArticleSlugs,
   getCategories,
@@ -11,7 +12,10 @@ import {
 
 import { fakeResponse, wpPost } from '../../fixtures/wordpress';
 
-jest.mock('@/constant/env', () => ({ cmsApiUrl: 'https://cms.example.org' }));
+jest.mock('@/constant/env', () => ({
+  cmsApiUrl: 'https://cms.example.org',
+  cmsRevalidateSecret: 'shared-secret',
+}));
 
 const fetchMock = jest.fn();
 
@@ -80,6 +84,36 @@ describe('getArticle', () => {
     respond([]);
 
     expect(await getArticle('missing')).toBeNull();
+  });
+});
+
+describe('getArticlePreview', () => {
+  it('loads the draft uncached with the shared secret', async () => {
+    respond(wpPost({ date_gmt: '2026-12-02T10:00:00' }));
+
+    const article = await getArticlePreview(22);
+
+    expect(article?.content).toContain('interdisciplinary');
+    expect(requestedUrl().pathname).toBe('/wp-json/sentiment/v1/preview/22');
+    expect(fetchMock.mock.calls[0][1]).toEqual({
+      headers: {
+        Accept: 'application/json',
+        Authorization: 'Bearer shared-secret',
+      },
+      cache: 'no-store',
+    });
+  });
+
+  it('returns null when the post does not exist', async () => {
+    fetchMock.mockResolvedValueOnce(fakeResponse({}, { status: 404 }));
+
+    expect(await getArticlePreview(999)).toBeNull();
+  });
+
+  it('propagates other errors', async () => {
+    fetchMock.mockResolvedValueOnce(fakeResponse({}, { status: 401 }));
+
+    await expect(getArticlePreview(22)).rejects.toThrow('status 401');
   });
 });
 
