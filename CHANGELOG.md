@@ -2,6 +2,38 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0](https://github.com/dmnktoe/sentiment/compare/v1.2.0...v2.0.0) (2026-12-02)
+
+### ⚠ BREAKING CHANGES
+
+- **cms:** Content is loaded from a headless WordPress instead of Strapi. `CMS_API_URL` must point to a WordPress installation with the `sentiment-headless` plugin, `NEXT_PUBLIC_CMS_URL` and `CMS_API_TOKEN` are removed, and `CMS_REVALIDATE_SECRET` enables on-demand revalidation and previews ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+
+### Features
+
+- **cms:** Move content from Strapi to headless WordPress with category and tag archives ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+- **cms:** Refresh cached content on every WordPress change via `/api/revalidate` ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+- **cms:** Preview drafts and unsaved changes in the site layout through signed links ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+- **wordpress:** Add the `sentiment-headless` plugin with classic editor, article fields, branded backend, frontend redirects and hardening ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+- **articles:** Fade in featured images over a placeholder ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+- **consent:** Migrate to c15t v3 ([462309e](https://github.com/dmnktoe/sentiment/commit/462309e))
+
+### Bug Fixes
+
+- **newsletter:** Close sign-up abuse paths and handle existing subscribers ([5f3023c](https://github.com/dmnktoe/sentiment/commit/5f3023c))
+- **privacy:** Describe newsletter processing in the privacy policy ([5f3023c](https://github.com/dmnktoe/sentiment/commit/5f3023c))
+- **consent:** Name Hetzner instead of Vercel as hosting provider ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+- Remove the footer link to the missing contact page ([34184fa](https://github.com/dmnktoe/sentiment/commit/34184fa))
+
+### Maintenance
+
+- Update Node.js to v26 ([1b740b3](https://github.com/dmnktoe/sentiment/commit/1b740b3))
+- Update `@hookform/resolvers` to v7 ([c6736ec](https://github.com/dmnktoe/sentiment/commit/c6736ec))
+- Update lint tooling to ESLint 10 ([f8c0ab6](https://github.com/dmnktoe/sentiment/commit/f8c0ab6))
+- Update GitHub Actions to their new major versions ([f8daf2f](https://github.com/dmnktoe/sentiment/commit/f8daf2f))
+- Update Next.js to v16.4 and React to v19.3, including security fixes for Next.js and `qs` ([152d27f](https://github.com/dmnktoe/sentiment/commit/152d27f)) ([5931220](https://github.com/dmnktoe/sentiment/commit/5931220)) ([f031647](https://github.com/dmnktoe/sentiment/commit/f031647))
+- Group Renovate updates and schedule them weekly ([98d6989](https://github.com/dmnktoe/sentiment/commit/98d6989))
+- Various dependency updates via Renovate
+
 ## [1.2.0](https://github.com/dmnktoe/sentiment/compare/v1.1.0...v1.2.0) (2026-05-27)
 
 ### Features
