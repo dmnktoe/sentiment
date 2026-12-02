@@ -41,9 +41,9 @@ const categories: Category[] = [
         privacyUrl: 'https://altcha.org/privacy-policy',
       },
       {
-        name: 'Vercel',
-        purpose: 'Hosting and edge network delivery',
-        privacyUrl: 'https://vercel.com/legal/privacy-policy',
+        name: 'Hetzner Online',
+        purpose: 'Hosting on servers in Germany',
+        privacyUrl: 'https://www.hetzner.com/legal/privacy-policy/',
       },
     ],
   },

@@ -1,19 +1,15 @@
-import { fetchAPI } from '@/lib/fetch-api';
+import { articlePath } from '@/lib/routes';
+import { getArticles } from '@/lib/wordpress';
 
 import { Container } from '@/components/layout/Container';
 import { Logo } from '@/components/ui/icons/Logo';
 import { Link } from '@/components/ui/Link';
 
-import { Article } from '@/types/Article';
+import type { ArticleSummary } from '@/types/Article';
 
-async function getLatestArticles(): Promise<Article[]> {
+async function getLatestArticles(): Promise<ArticleSummary[]> {
   try {
-    const data = await fetchAPI('/articles', {
-      populate: ['image'],
-      sort: 'createdAt:desc',
-      pagination: { limit: 4 },
-    });
-    return data.data || [];
+    return await getArticles({ limit: 4 });
   } catch {
     return [];
   }
@@ -50,9 +46,9 @@ export default async function Footer() {
               {latestArticles.length > 0 ? (
                 <ul className='space-y-3 text-base'>
                   {latestArticles.map((article) => (
-                    <li key={article.slug}>
+                    <li key={article.id}>
                       <Link
-                        href={`/articles/${article.slug}`}
+                        href={articlePath(article.slug)}
                         className='line-clamp-2 text-tertiary transition-colors hover:text-primary hover:underline'
                       >
                         {article.title}
@@ -134,14 +130,6 @@ export default async function Footer() {
                     className='text-tertiary transition-colors hover:text-primary hover:underline'
                   >
                     Cookie Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href='/contact'
-                    className='text-tertiary transition-colors hover:text-primary hover:underline'
-                  >
-                    Contact
                   </Link>
                 </li>
               </ul>

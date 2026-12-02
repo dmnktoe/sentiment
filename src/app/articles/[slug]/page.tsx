@@ -1,59 +1,43 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
-import { fetchAPI } from '@/lib/fetch-api';
+import { getArticle, getArticleSlugs } from '@/lib/wordpress';
 
 import ArticleLayout from '@/components/templates/ArticleLayout';
 
-const ARTICLE_PATH = '/articles';
-const createArticleQuery = (slug: string) => ({
-  filters: {
-    slug: {
-      $eq: slug,
-    },
-  },
-  populate: ['image'],
-});
-
-async function getArticle(slug: string) {
-  const query = createArticleQuery(slug);
-  const data = await fetchAPI(ARTICLE_PATH, query);
-  if (!data.data || data.data.length === 0) {
-    throw new Error(`No article found for slug: ${slug}`);
-  }
-  return data.data[0];
+interface ArticlePageProps {
+  params: Promise<{ slug: string }>;
 }
 
-export const generateMetadata = async ({
+export async function generateStaticParams() {
+  const slugs = await getArticleSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> => {
-  const { slug } = await params;
-  const article = await getArticle(slug);
+}: ArticlePageProps): Promise<Metadata> {
+  const article = await getArticle((await params).slug);
+  if (!article) return {};
+
   return {
-    title: article.title || 'Article',
-    description: article.description || '',
+    title: article.title,
+    description: article.excerpt,
+    openGraph: {
+      type: 'article',
+      title: article.title,
+      description: article.excerpt,
+      publishedTime: article.publishedAt,
+      modifiedTime: article.modifiedAt,
+      tags: article.tags.map(({ name }) => name),
+      images: article.image ? [article.image.url] : undefined,
+    },
   };
-};
+}
 
-export const generateStaticParams = async () => {
-  const query = { populate: [] };
-  const data = await fetchAPI(ARTICLE_PATH, query);
-
-  return data.data.map((article: { slug: string }) => ({
-    slug: article.slug,
-  }));
-};
-
-export default async function ArticleDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const article = await getArticle(slug);
-
-  if (!article) return <p>No article found</p>;
+export default async function ArticlePage({ params }: ArticlePageProps) {
+  const article = await getArticle((await params).slug);
+  if (!article) notFound();
 
   return <ArticleLayout article={article} />;
 }

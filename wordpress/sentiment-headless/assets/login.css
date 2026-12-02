@@ -1,0 +1,68 @@
+@font-face {
+  font-family: 'CircularStd';
+  src: url('fonts/CircularStd-Book.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+body.login {
+  background: #fff;
+  color: #121212;
+  font-family: 'CircularStd', ui-sans-serif, system-ui, sans-serif;
+}
+
+.login h1 a {
+  width: 223px;
+  height: 36px;
+  background-image: url('logo.svg');
+  background-position: center;
+  background-size: contain;
+}
+
+.login form {
+  border: 1px solid #121212;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.login input[type='text'],
+.login input[type='password'],
+.login input[type='email'] {
+  border-color: #121212;
+  border-radius: 8px;
+}
+
+.login input:focus {
+  border-color: #ff5c24;
+  box-shadow: 0 0 0 1px #ff5c24;
+}
+
+.login .button-primary {
+  border-color: #1f35a5;
+  border-radius: 8px;
+  background: #1f35a5;
+}
+
+.login .button-primary:hover,
+.login .button-primary:focus {
+  border-color: #17277a;
+  background: #17277a;
+}
+
+.login .button.wp-hide-pw .dashicons,
+.login #nav a,
+.login #backtoblog a,
+.login .privacy-policy-page-link a {
+  color: #121212;
+}
+
+.login #nav a:hover,
+.login #backtoblog a:hover {
+  color: #1f35a5;
+}
+
+.login .message,
+.login .notice,
+.login .success {
+  border-left-color: #ff5c24;
+}

@@ -1,14 +1,20 @@
-import { BlocksContent } from '@strapi/blocks-react-renderer';
+import type { Image } from '@/types/Image';
+import type { Term } from '@/types/Term';
 
-import { Image } from '@/types/Image';
-
-export interface Article {
-  title: string;
+export interface ArticleSummary {
+  id: number;
   slug: string;
-  description: string;
-  content: BlocksContent;
-  createdAt: Date;
-  image: Image;
-  author: string;
-  tags: string;
+  title: string;
+  excerpt: string;
+  authors: string;
+  publishedAt: string;
+  readingTime: string;
+  image: Image | null;
+  categories: Term[];
+  tags: Term[];
+}
+
+export interface Article extends ArticleSummary {
+  content: string;
+  modifiedAt: string;
 }

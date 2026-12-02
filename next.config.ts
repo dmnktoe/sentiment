@@ -1,16 +1,25 @@
 import type { NextConfig } from 'next';
 
+const cmsUrl = process.env.CMS_API_URL
+  ? new URL(process.env.CMS_API_URL)
+  : null;
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   reactStrictMode: true,
+  transpilePackages: ['domelementtype', 'domhandler'],
 
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'cms.project-sentiment.org',
-      },
-    ],
+    remotePatterns: cmsUrl
+      ? [
+          {
+            protocol: cmsUrl.protocol === 'http:' ? 'http' : 'https',
+            hostname: cmsUrl.hostname,
+            port: cmsUrl.port,
+            pathname: '/wp-content/uploads/**',
+          },
+        ]
+      : [],
   },
 
   async rewrites() {

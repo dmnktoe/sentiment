@@ -15,8 +15,12 @@ describe('formatDate', () => {
     expect(formatDate(new Date('2023-04-01'))).toBe('April 1, 2023');
   });
 
+  it('accepts ISO strings and formats them in the Berlin time zone', () => {
+    expect(formatDate('2025-09-11T08:47:26Z')).toBe('September 11, 2025');
+    expect(formatDate('2025-12-31T23:30:00Z')).toBe('January 1, 2026');
+  });
+
   it('returns "Invalid Date" for invalid input', () => {
-    // @ts-expect-error: Testing function with invalid input type to ensure error handling
     expect(formatDate('invalid-date')).toBe('Invalid Date');
   });
 });

@@ -1,0 +1,16 @@
+@use 'sass:color';
+
+$highlight-color: #1f35a5;
+
+@use '../_admin.scss' with (
+  $scheme-name: 'sentiment',
+  $base-color: #121212,
+  $highlight-color: $highlight-color,
+  $notification-color: #ff5c24,
+  $menu-submenu-focus-text: #ff5c24,
+
+  $link: $highlight-color,
+  $link-focus: color.adjust($highlight-color, $lightness: -10%),
+
+  $custom-welcome-panel: 'false'
+);

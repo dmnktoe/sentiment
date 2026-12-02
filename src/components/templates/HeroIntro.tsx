@@ -1,5 +1,3 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -9,14 +7,14 @@ import {
   UniKasselIcon,
 } from 'src/components/ui/icons';
 
-import { getStrapiMedia } from '@/lib/strapi-urls';
-
+import WordPressContent from '@/components/helpers/WordPressContent';
 import { Container } from '@/components/layout/Container';
 import Crossbar from '@/components/templates/Crossbar';
 import { Button } from '@/components/ui/Button';
-import { Paragraph, Title } from '@/components/ui/typography';
+import { Title } from '@/components/ui/typography';
 
-import { Homepage } from '@/types/Homepage';
+import type { Homepage } from '@/types/Homepage';
+import type { Image as CmsImage } from '@/types/Image';
 
 function ProminentText() {
   return (
@@ -31,23 +29,27 @@ function ProminentText() {
   );
 }
 
-function HeroText({ heroText }: { heroText: string }) {
+function HeroText({ html }: { html: string }) {
   return (
     <div className='z-10 col-span-3 mb-8 sm:col-span-4'>
-      <Paragraph>{heroText}</Paragraph>
+      <WordPressContent html={html} />
       <Button href='/about'>More</Button>
     </div>
   );
 }
 
-function HeroImage({ imageUrl }: { imageUrl: string }) {
+function HeroImage({ image }: { image: CmsImage }) {
   return (
     <div className='z-10 col-span-3 mb-8 sm:col-span-4'>
       <Image
-        alt='Sentiment explores the delicate intersection of privacy and intimacy in human-chatbot interactions.'
-        width='1000'
-        height='600'
-        src={getStrapiMedia(imageUrl)}
+        alt={
+          image.alt ||
+          'Sentiment explores the delicate intersection of privacy and intimacy in human-chatbot interactions.'
+        }
+        width={image.width}
+        height={image.height}
+        src={image.url}
+        sizes='(min-width: 1024px) 975px, 100vw'
         className='w-full object-cover'
         priority
       />
@@ -111,8 +113,8 @@ export default function HeroIntro({ content }: { content: Homepage }) {
             <div className='border-b-solid mb-12 border-b-[1px] border-b-grid pb-12 sm:mb-24 sm:pb-24'>
               <div className='grid grid-cols-3 gap-0 sm:grid-cols-4'>
                 <ProminentText />
-                <HeroText heroText={content.heroText} />
-                <HeroImage imageUrl={content.heroCoverImage.url} />
+                <HeroText html={content.heroContent} />
+                {content.heroImage && <HeroImage image={content.heroImage} />}
               </div>
             </div>
             <Partners />

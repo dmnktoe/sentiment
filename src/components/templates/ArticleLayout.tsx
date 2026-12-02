@@ -1,17 +1,14 @@
-'use client';
-
-import Image from 'next/image';
-
 import { formatDate } from '@/lib/format-date';
-import { readingDuration } from '@/lib/get-reading-time';
-import { getStrapiMedia } from '@/lib/strapi-urls';
+import { categoryPath, tagPath } from '@/lib/routes';
 
-import BlockRendererClient from '@/components/helpers/BlockRendererClient';
+import WordPressContent from '@/components/helpers/WordPressContent';
 import { Container } from '@/components/layout/Container';
 import Crossbar from '@/components/templates/Crossbar';
+import TermLinks from '@/components/templates/TermLinks';
+import { FadeInImage } from '@/components/ui/FadeInImage';
 import { Title } from '@/components/ui/typography/Title';
 
-import { Article } from '@/types/Article';
+import type { Article } from '@/types/Article';
 
 interface ArticleProps {
   article: Article;
@@ -26,37 +23,51 @@ function ArticleHeader({ article }: ArticleProps) {
         </Title>
       </div>
       <div className='col-span-4 mb-4 grid grid-cols-3 gap-0 text-sm text-primary sm:grid-cols-4'>
-        <div className='text-sm text-primary'>{article.author}</div>
-        <div className='text-sm text-primary'>
-          {formatDate(article.createdAt)}
-        </div>
-        <div className='text-sm text-primary'>
-          {readingDuration(article.description)}
-        </div>
-      </div>
-      <div className='col-span-4 mb-4 gap-0 text-sm'>
+        <div>{article.authors}</div>
         <div>
-          <strong>Category</strong>:{' '}
-          <span className='text-primary'>{article.tags}</span>
+          <time dateTime={article.publishedAt}>
+            {formatDate(article.publishedAt)}
+          </time>
         </div>
-        <div>Keywords: {article.tags}</div>
+        <div>{article.readingTime}</div>
       </div>
+      {(article.categories.length > 0 || article.tags.length > 0) && (
+        <dl className='col-span-4 mb-4 text-sm'>
+          {article.categories.length > 0 && (
+            <div>
+              <dt className='inline font-semibold'>
+                {article.categories.length > 1 ? 'Categories' : 'Category'}:
+              </dt>{' '}
+              <dd className='inline'>
+                <TermLinks terms={article.categories} href={categoryPath} />
+              </dd>
+            </div>
+          )}
+          {article.tags.length > 0 && (
+            <div>
+              <dt className='inline font-semibold'>Keywords:</dt>{' '}
+              <dd className='inline'>
+                <TermLinks terms={article.tags} href={tagPath} />
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
       <div className='col-span-4'>
-        <div className='prose'>{article.description}</div>
+        <p className='prose'>{article.excerpt}</p>
       </div>
-      {article?.image?.url && (
+      {article.image && (
         <div className='col-span-4'>
-          <div className='w-full'>
-            <Image
-              src={getStrapiMedia(article.image.url ?? '')}
-              blurDataURL={getStrapiMedia(article.image.url ?? '')}
-              placeholder='blur'
-              alt={article.title}
-              width={1600}
-              height={600}
-              className='block h-[300px] w-full object-cover'
-            />
-          </div>
+          <FadeInImage
+            src={article.image.url}
+            alt={article.image.alt || article.title}
+            width={article.image.width}
+            height={article.image.height}
+            sizes='(min-width: 1024px) 975px, 100vw'
+            wrapperClassName='h-[300px]'
+            className='block h-full w-full object-cover'
+            priority
+          />
         </div>
       )}
     </>
@@ -65,22 +76,18 @@ function ArticleHeader({ article }: ArticleProps) {
 
 export default function ArticleLayout({ article }: ArticleProps) {
   return (
-    <>
-      <section className='py-24 sm:py-36'>
-        <Container>
-          <Crossbar />
-          {/* Article Info Grid */}
-          <div className='px-2 sm:px-4'>
-            {/* Article Content Grid */}
-            <div className='grid grid-cols-3 gap-0 gap-y-6 sm:grid-cols-4'>
-              <ArticleHeader article={article} />
-              <div className='col-span-3 sm:col-span-3'>
-                <BlockRendererClient content={article.content} />
-              </div>
+    <article className='py-24 sm:py-36'>
+      <Container>
+        <Crossbar />
+        <div className='px-2 sm:px-4'>
+          <div className='grid grid-cols-3 gap-0 gap-y-6 sm:grid-cols-4'>
+            <ArticleHeader article={article} />
+            <div className='col-span-3 sm:col-span-3'>
+              <WordPressContent html={article.content} />
             </div>
           </div>
-        </Container>
-      </section>
-    </>
+        </div>
+      </Container>
+    </article>
   );
 }

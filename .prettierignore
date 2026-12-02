@@ -36,3 +36,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Compiled WordPress admin color scheme
+wordpress/sentiment-headless/assets/admin-colors.css

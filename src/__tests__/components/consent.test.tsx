@@ -48,7 +48,7 @@ describe('ConsentCategoryWidget', () => {
     expect(screen.getByText('Services')).toBeInTheDocument();
     expect(screen.getByText('c15t Consent Manager')).toBeInTheDocument();
     expect(screen.getByText('ALTCHA')).toBeInTheDocument();
-    expect(screen.getByText('Vercel')).toBeInTheDocument();
+    expect(screen.getByText('Hetzner Online')).toBeInTheDocument();
   });
 
   it('expands analytics and shows Umami vendor', () => {
