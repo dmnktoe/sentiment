@@ -1,5 +1,3 @@
-import Image from 'next/image';
-
 import { formatDate } from '@/lib/format-date';
 import { categoryPath, tagPath } from '@/lib/routes';
 
@@ -7,6 +5,7 @@ import WordPressContent from '@/components/helpers/WordPressContent';
 import { Container } from '@/components/layout/Container';
 import Crossbar from '@/components/templates/Crossbar';
 import TermLinks from '@/components/templates/TermLinks';
+import { FadeInImage } from '@/components/ui/FadeInImage';
 import { Title } from '@/components/ui/typography/Title';
 
 import type { Article } from '@/types/Article';
@@ -59,13 +58,14 @@ function ArticleHeader({ article }: ArticleProps) {
       </div>
       {article.image && (
         <div className='col-span-4'>
-          <Image
+          <FadeInImage
             src={article.image.url}
             alt={article.image.alt || article.title}
             width={article.image.width}
             height={article.image.height}
             sizes='(min-width: 1024px) 975px, 100vw'
-            className='block h-[300px] w-full object-cover'
+            wrapperClassName='h-[300px]'
+            className='block h-full w-full object-cover'
             priority
           />
         </div>
