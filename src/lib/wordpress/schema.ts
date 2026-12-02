@@ -19,6 +19,13 @@ const rendered = z.object({ rendered: z.string() });
 
 const gmtDate = z.string().transform((value) => `${value}Z`);
 
+const authorsSchema = z
+  .union([
+    z.object({ sentiment_authors: z.string().default('') }),
+    z.array(z.unknown()),
+  ])
+  .transform((meta) => (Array.isArray(meta) ? '' : meta.sentiment_authors));
+
 const mediaSchema = z
   .object({
     source_url: z.url(),
@@ -102,7 +109,7 @@ export const articleSchema = z
     content: rendered,
     date_gmt: gmtDate,
     modified_gmt: gmtDate,
-    meta: z.object({ sentiment_authors: z.string().default('') }),
+    meta: authorsSchema,
     _embedded: embeddedSchema,
   })
   .transform((post): Article => ({
@@ -111,7 +118,7 @@ export const articleSchema = z
     title: htmlToText(post.title.rendered),
     excerpt: excerptText(post.excerpt.rendered),
     content: post.content.rendered,
-    authors: post.meta.sentiment_authors,
+    authors: post.meta,
     publishedAt: post.date_gmt,
     modifiedAt: post.modified_gmt,
     readingTime: readingDuration(htmlToText(post.content.rendered)),

@@ -95,6 +95,22 @@ add_action('deleted_post', static function (int $postId, WP_Post $post): void {
     }
 }, 10, 2);
 
+function revalidate_media(): void
+{
+    queue_revalidation('posts', 'pages');
+}
+add_action('attachment_updated', __NAMESPACE__ . '\\revalidate_media');
+add_action('delete_attachment', __NAMESPACE__ . '\\revalidate_media');
+
+function revalidate_media_meta(int $metaId, int $postId, string $metaKey): void
+{
+    if ($metaKey === '_wp_attachment_image_alt') {
+        revalidate_media();
+    }
+}
+add_action('added_post_meta', __NAMESPACE__ . '\\revalidate_media_meta', 10, 3);
+add_action('updated_post_meta', __NAMESPACE__ . '\\revalidate_media_meta', 10, 3);
+
 function revalidate_terms(int $termId, int $ttId, string $taxonomy): void
 {
     if (in_array($taxonomy, TAXONOMIES, true)) {

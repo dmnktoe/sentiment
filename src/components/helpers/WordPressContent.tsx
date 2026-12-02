@@ -10,7 +10,7 @@ import { Link } from '@/components/ui/Link';
 import { List, ListItem } from '@/components/ui/List';
 import { Paragraph, Title } from '@/components/ui/typography';
 
-import { siteUrl } from '@/constant/env';
+import { cmsApiUrl, siteUrl } from '@/constant/env';
 
 const UNDERLINE_LINK =
   'text-text underline underline-offset-4 transition-colors duration-200 hover:text-secondary';
@@ -28,12 +28,24 @@ function isHeading(name: string): name is keyof typeof HEADINGS {
   return name in HEADINGS;
 }
 
+const siteOrigin = siteUrl ? new URL(siteUrl).origin : null;
+const uploadsUrl = cmsApiUrl
+  ? `${cmsApiUrl.replace(/\/+$/, '')}/wp-content/uploads/`
+  : null;
+
 function localHref(href: string): string | null {
-  if (href.startsWith('/') || href.startsWith('#')) return href;
-  if (siteUrl && href.startsWith(siteUrl)) {
-    return href.slice(siteUrl.replace(/\/+$/, '').length) || '/';
-  }
-  return null;
+  if (href.startsWith('#')) return href;
+  if (href.startsWith('/') && !href.startsWith('//')) return href;
+  if (!siteOrigin || !URL.canParse(href)) return null;
+
+  const url = new URL(href);
+  return url.origin === siteOrigin
+    ? `${url.pathname}${url.search}${url.hash}`
+    : null;
+}
+
+function isUpload(src: string): boolean {
+  return uploadsUrl !== null && src.startsWith(uploadsUrl);
 }
 
 function dimension(value: string | undefined): number | null {
@@ -100,7 +112,7 @@ const options: HTMLReactParserOptions = {
         const { src, alt = '' } = node.attribs;
         const width = dimension(node.attribs.width);
         const height = dimension(node.attribs.height);
-        if (!src || !width || !height) return;
+        if (!src || !isUpload(src) || !width || !height) return;
         return (
           <Image
             src={src}

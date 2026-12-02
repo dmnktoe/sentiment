@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SENTIMENT Headless
  * Description:       Runs WordPress as the headless CMS behind the SENTIMENT frontend.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            SENTIMENT
@@ -17,7 +17,7 @@ namespace Sentiment\Headless;
 
 defined('ABSPATH') || exit;
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const PLUGIN_FILE = __FILE__;
 
 add_action('init', static function (): void {

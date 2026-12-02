@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import WordPressContent from '@/components/helpers/WordPressContent';
 
 jest.mock('@/constant/env', () => ({
+  cmsApiUrl: 'https://cms.example.org/',
   siteUrl: 'https://project-sentiment.org',
 }));
 
@@ -73,6 +74,30 @@ describe('WordPressContent', () => {
     expect(screen.getByRole('link', { name: 'Team' })).toHaveAttribute(
       'href',
       '/team',
+    );
+  });
+
+  it('treats protocol-relative and look-alike hosts as external', () => {
+    render(
+      <WordPressContent html='<p><a href="//example.com/x">Relative</a> <a href="https://project-sentiment.org.example.com/x">Lookalike</a></p>' />,
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'Relative (opens in a new tab)' }),
+    ).toHaveAttribute('href', '//example.com/x');
+    expect(
+      screen.getByRole('link', { name: 'Lookalike (opens in a new tab)' }),
+    ).toHaveAttribute('href', 'https://project-sentiment.org.example.com/x');
+  });
+
+  it('keeps images from other hosts native', () => {
+    render(
+      <WordPressContent html='<img src="https://images.example.com/a.jpg" alt="External" width="800" height="600">' />,
+    );
+
+    expect(screen.getByAltText('External')).toHaveAttribute(
+      'src',
+      'https://images.example.com/a.jpg',
     );
   });
 

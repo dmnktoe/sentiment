@@ -45,6 +45,10 @@ describe('articleSchema', () => {
     expect(articleSchema.parse(wpPost({ meta: {} })).authors).toBe('');
   });
 
+  it('accepts the empty meta list WordPress returns without registered meta', () => {
+    expect(articleSchema.parse(wpPost({ meta: [] })).authors).toBe('');
+  });
+
   it('returns no image when the featured media is missing or inaccessible', () => {
     expect(
       articleSchema.parse(wpPost({ _embedded: undefined })).image,

@@ -132,14 +132,6 @@ export default async function Footer() {
                     Cookie Policy
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    href='/contact'
-                    className='text-tertiary transition-colors hover:text-primary hover:underline'
-                  >
-                    Contact
-                  </Link>
-                </li>
               </ul>
             </div>
           </div>
