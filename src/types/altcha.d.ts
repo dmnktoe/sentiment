@@ -7,6 +7,7 @@ declare module 'react/jsx-runtime' {
         React.HTMLAttributes<HTMLElement>,
         HTMLElement
       > & {
+        auto?: 'off' | 'onfocus' | 'onload' | 'onsubmit';
         challenge?: string;
         challengeurl?: string;
         challengeUrl?: string;

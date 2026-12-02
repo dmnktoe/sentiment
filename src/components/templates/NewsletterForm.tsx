@@ -133,6 +133,11 @@ export function NewsletterForm() {
     };
   }, [widgetReady, setValue]);
 
+  const resetAltcha = () => {
+    setValue('altcha', '');
+    document.querySelector<AltchaWidgetElement>('altcha-widget')?.reset?.();
+  };
+
   const onSubmit = async (data: NewsletterSubscribeInput) => {
     setStatus('loading');
     setMessage('');
@@ -155,9 +160,9 @@ export function NewsletterForm() {
         'Thank you! Please check your email inbox and confirm your subscription.',
       );
       reset();
-
-      document.querySelector<AltchaWidgetElement>('altcha-widget')?.reset?.();
+      resetAltcha();
     } catch (error) {
+      resetAltcha();
       setStatus('error');
       setMessage(
         error instanceof Error
@@ -182,12 +187,14 @@ export function NewsletterForm() {
           id='email'
           aria-invalid={errors.email ? 'true' : 'false'}
           aria-describedby={errors.email ? 'email-error' : undefined}
+          autoComplete='email'
           disabled={status === 'loading'}
           className='w-full rounded-lg border border-black bg-white px-4 py-3 text-base text-text transition-all focus:border-primary focus:outline-hidden focus:ring-4 focus:ring-primary/20 hover:border-primary/50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-white/20 dark:bg-neutral-900 placeholder:text-tertiary'
           placeholder='your@email.com'
         />
         {errors.email && (
           <Paragraph
+            id='email-error'
             className='mt-1 text-sm text-red-600'
             margin={false}
             size='sm'
@@ -200,6 +207,7 @@ export function NewsletterForm() {
       <div className='min-h-[100px]'>
         <altcha-widget
           aria-label='Bot protection verification'
+          auto='onfocus'
           challenge='/api/newsletter/challenge'
           style={altchaStyle}
         />
@@ -208,6 +216,8 @@ export function NewsletterForm() {
 
         {errors.altcha && (
           <Paragraph
+            id='altcha-error'
+            role='alert'
             className='mt-1 text-sm text-red-600'
             margin={false}
             size='sm'
@@ -253,7 +263,12 @@ export function NewsletterForm() {
         </label>
       </div>
       {errors.privacy && (
-        <Paragraph className='text-sm text-red-600' margin={false} size='sm'>
+        <Paragraph
+          id='privacy-error'
+          className='text-sm text-red-600'
+          margin={false}
+          size='sm'
+        >
           {errors.privacy.message}
         </Paragraph>
       )}
