@@ -98,3 +98,23 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
     wp_enqueue_style('sentiment-edit', plugins_url('assets/edit.css', PLUGIN_FILE), [], VERSION);
     wp_enqueue_script('sentiment-edit', plugins_url('assets/edit.js', PLUGIN_FILE), [], VERSION, true);
 });
+
+add_filter('manage_post_posts_columns', static function (array $columns): array {
+    $result = [];
+    foreach ($columns as $key => $label) {
+        if ($key === 'author') {
+            $result['sentiment_authors'] = __('Authors', 'sentiment-headless');
+            continue;
+        }
+        $result[$key] = $label;
+    }
+
+    return $result;
+});
+
+add_action('manage_post_posts_custom_column', static function (string $column, int $postId): void {
+    if ($column === 'sentiment_authors') {
+        $authors = (string) get_post_meta($postId, 'sentiment_authors', true);
+        echo $authors === '' ? '—' : esc_html($authors);
+    }
+}, 10, 2);
