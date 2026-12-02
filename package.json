@@ -31,7 +31,8 @@
     "postinstall": "husky",
     "postbuild": "next-sitemap --config src/config/next-sitemap.config.js",
     "clean": "rm -rf .next/ coverage/",
-    "clean:nm": "pnpm clean && rm -rf node_modules/"
+    "clean:nm": "pnpm clean && rm -rf node_modules/",
+    "wp:plugin": "cd wordpress && rm -f sentiment-headless.zip && zip -rqX sentiment-headless.zip sentiment-headless"
   },
   "lint-staged": {
     "./src/**/*.{ts,js,jsx,tsx}": [
