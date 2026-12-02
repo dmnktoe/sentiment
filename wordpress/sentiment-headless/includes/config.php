@@ -10,9 +10,6 @@ const OPTION = 'sentiment_headless';
 const DEFAULT_FRONTEND_URL = 'https://project-sentiment.org';
 
 /**
- * Resolves a setting from a wp-config.php constant, an environment variable or
- * the settings page, in that order.
- *
  * @return array{value: string, source: 'constant'|'environment'|'settings'|'default'}
  */
 function setting(string $name, string $default = ''): array
