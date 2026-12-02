@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@c15t/integrations": "3.3.0",
-    "@hookform/resolvers": "5.9.2",
+    "@hookform/resolvers": "7.0.9",
     "altcha": "3.7.0",
     "altcha-lib": "2.10.0",
     "c15t": "3.3.0",
