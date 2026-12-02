@@ -60,14 +60,19 @@ add_action('template_redirect', static function (): void {
 
     $object = get_queried_object();
     $path = match (true) {
-        $object instanceof WP_Post => post_path($object),
+        is_front_page() => null,
+        $object instanceof WP_Post && $object->post_status === 'publish' => post_path($object),
         $object instanceof WP_Term && in_array($object->taxonomy, TAXONOMIES, true) => term_path($object),
-        default => '/',
+        default => null,
     };
 
-    $target = frontend_url($path);
-    if ($target !== null) {
-        wp_redirect($target, 301, 'SENTIMENT');
-        exit;
-    }
+    $target = $path === null ? null : frontend_url($path);
+    wp_safe_redirect($target ?? admin_url(), 302, 'SENTIMENT');
+    exit;
 }, 0);
+
+add_filter('allowed_redirect_hosts', static function (array $hosts): array {
+    $host = wp_parse_url((string) frontend_url('/'), PHP_URL_HOST);
+
+    return is_string($host) ? [...$hosts, $host] : $hosts;
+});

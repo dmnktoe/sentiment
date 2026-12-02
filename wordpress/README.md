@@ -5,7 +5,7 @@ The SENTIMENT frontend reads its content from a headless WordPress at `admin.pro
 - uses the classic editor, limited to what the website renders: paragraphs, headings 2–4, bold, italic, lists, links and images, previewed in the website's typography
 - adds an **Article** box below the editor with the description (the excerpt) and the authors (`meta.sentiment_authors` in the REST API)
 - brands the backend: SENTIMENT colour scheme, login page with logo, dashboard with shortcuts and update status, "Articles" instead of "Posts", website favicon
-- redirects the public WordPress site and all permalinks to the frontend
+- redirects permalinks of published articles, pages and categories to the frontend (302) and every other public WordPress URL to the admin
 - tells the frontend to refresh its cache (`POST /api/revalidate`) whenever published posts, pages, categories, tags or the site title/tagline change
 - disables XML-RPC, comments, pingbacks, oEmbed, core sitemaps, post formats, the theme/plugin file editor, the Appearance menu and the public users endpoint
 - on activation, switches plain permalinks to **Post name** (the REST API at `/wp-json` needs pretty permalinks) and raises the upload limit to 64 MB through `.htaccess` on Apache with mod_php
