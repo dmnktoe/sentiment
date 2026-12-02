@@ -38,11 +38,11 @@ add_action('admin_init', static function (): void {
         'sanitize_callback' => __NAMESPACE__ . '\\sanitize_settings',
     ]);
 
-    add_settings_section('frontend', 'Frontend', '__return_null', SETTINGS_PAGE);
-    add_settings_field('frontend_url', 'Frontend URL', __NAMESPACE__ . '\\render_frontend_url_field', SETTINGS_PAGE, 'frontend', [
+    add_settings_section('frontend', __('Frontend', 'sentiment-headless'), '__return_null', SETTINGS_PAGE);
+    add_settings_field('frontend_url', __('Frontend URL', 'sentiment-headless'), __NAMESPACE__ . '\\render_frontend_url_field', SETTINGS_PAGE, 'frontend', [
         'label_for' => 'sentiment-frontend-url',
     ]);
-    add_settings_field('revalidate_secret', 'Revalidation secret', __NAMESPACE__ . '\\render_secret_field', SETTINGS_PAGE, 'frontend', [
+    add_settings_field('revalidate_secret', __('Revalidation secret', 'sentiment-headless'), __NAMESPACE__ . '\\render_secret_field', SETTINGS_PAGE, 'frontend', [
         'label_for' => 'sentiment-revalidate-secret',
     ]);
 });
@@ -56,14 +56,18 @@ function sanitize_settings(mixed $input): array
     $url = trim((string) ($input['frontend_url'] ?? ''));
     $sanitizedUrl = $url === '' ? '' : esc_url_raw($url, ['http', 'https']);
     if ($url !== '' && $sanitizedUrl === '') {
-        add_settings_error(OPTION, 'frontend_url', 'The frontend URL must start with http:// or https://.');
+        add_settings_error(OPTION, 'frontend_url', __('The frontend URL must start with http:// or https://.', 'sentiment-headless'));
     } else {
         $settings['frontend_url'] = untrailingslashit($sanitizedUrl);
     }
 
     $secret = trim((string) ($input['revalidate_secret'] ?? ''));
     if ($secret !== '' && strlen($secret) < MIN_SECRET_LENGTH) {
-        add_settings_error(OPTION, 'revalidate_secret', sprintf('The revalidation secret must be at least %d characters long.', MIN_SECRET_LENGTH));
+        add_settings_error(OPTION, 'revalidate_secret', sprintf(
+            /* translators: %d: minimum number of characters */
+            __('The revalidation secret must be at least %d characters long.', 'sentiment-headless'),
+            MIN_SECRET_LENGTH,
+        ));
     } elseif ($secret !== '') {
         $settings['revalidate_secret'] = $secret;
     }
@@ -73,11 +77,14 @@ function sanitize_settings(mixed $input): array
 
 function render_override_notice(string $name, string $source): void
 {
-    $label = $source === 'constant' ? 'wp-config.php constant' : 'environment variable';
+    $text = $source === 'constant'
+        /* translators: %s: constant name */
+        ? __('Set by the wp-config.php constant %s.', 'sentiment-headless')
+        /* translators: %s: environment variable name */
+        : __('Set by the environment variable %s.', 'sentiment-headless');
     printf(
-        '<p class="description">Set by the %s <code>%s</code>.</p>',
-        esc_html($label),
-        esc_html('SENTIMENT_' . strtoupper($name)),
+        '<p class="description">%s</p>',
+        sprintf(esc_html($text), '<code>' . esc_html('SENTIMENT_' . strtoupper($name)) . '</code>'),
     );
 }
 
@@ -98,7 +105,10 @@ function render_frontend_url_field(): void
         render_override_notice('frontend_url', $setting['source']);
         return;
     }
-    echo '<p class="description">Public WordPress URLs redirect here and revalidation requests are sent here.</p>';
+    printf(
+        '<p class="description">%s</p>',
+        esc_html__('Public WordPress URLs redirect here and website updates are sent here.', 'sentiment-headless'),
+    );
 }
 
 function render_secret_field(): void
@@ -109,7 +119,7 @@ function render_secret_field(): void
     printf(
         '<input type="password" id="sentiment-revalidate-secret" name="%s[revalidate_secret]" value="" placeholder="%s" class="regular-text" autocomplete="new-password"%s>',
         esc_attr(OPTION),
-        esc_attr($setting['value'] === '' ? '' : '•••••••• (saved)'),
+        esc_attr($setting['value'] === '' ? '' : '•••••••• ' . __('(saved)', 'sentiment-headless')),
         $overridden ? ' disabled' : '',
     );
 
@@ -117,7 +127,15 @@ function render_secret_field(): void
         render_override_notice('revalidate_secret', $setting['source']);
         return;
     }
-    echo '<p class="description">Must match <code>CMS_REVALIDATE_SECRET</code> in the frontend. Generate one with <code>openssl rand -hex 32</code>. Leave empty to keep the saved secret.</p>';
+    printf(
+        '<p class="description">%s</p>',
+        sprintf(
+            /* translators: 1: environment variable name, 2: shell command */
+            esc_html__('Must match %1$s in the frontend. Generate one with %2$s. Leave empty to keep the saved secret.', 'sentiment-headless'),
+            '<code>CMS_REVALIDATE_SECRET</code>',
+            '<code>openssl rand -hex 32</code>',
+        ),
+    );
 }
 
 function render_status_row(string $label, string $value): void
@@ -139,16 +157,16 @@ function render_settings_page(): void
             $last['ok'] ? '<span style="color:#008a20">OK</span>' : '<span style="color:#d63638">' . esc_html((string) $last['message']) . '</span>',
             esc_html(implode(', ', (array) $last['scopes'])),
         )
-        : 'Never';
+        : esc_html__('Never', 'sentiment-headless');
 
     $test = isset($_GET['sentiment-test']) ? sanitize_key(wp_unslash($_GET['sentiment-test'])) : '';
     ?>
     <div class="wrap">
         <h1>SENTIMENT Headless</h1>
         <?php if ($test === 'ok') : ?>
-            <div class="notice notice-success is-dismissible"><p>The frontend accepted the test revalidation.</p></div>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('The website accepted the test update.', 'sentiment-headless'); ?></p></div>
         <?php elseif ($test === 'failed') : ?>
-            <div class="notice notice-error is-dismissible"><p>The test revalidation failed. See the status below.</p></div>
+            <div class="notice notice-error is-dismissible"><p><?php esc_html_e('The test update failed. See the status below.', 'sentiment-headless'); ?></p></div>
         <?php endif; ?>
 
         <form action="options.php" method="post">
@@ -159,13 +177,13 @@ function render_settings_page(): void
             ?>
         </form>
 
-        <h2>Status</h2>
+        <h2><?php esc_html_e('Status', 'sentiment-headless'); ?></h2>
         <table class="form-table" role="presentation">
             <?php
-            render_status_row('Last revalidation', $lastText);
-            render_status_row('Maximum upload size', esc_html(size_format(wp_max_upload_size())));
-            render_status_row('Permalinks', get_option('permalink_structure') === ''
-                ? '<span style="color:#d63638">Plain: the REST API at /wp-json is unavailable.</span> <a href="' . esc_url(admin_url('options-permalink.php')) . '">Change</a>'
+            render_status_row(__('Last website update', 'sentiment-headless'), $lastText);
+            render_status_row(__('Maximum upload size', 'sentiment-headless'), esc_html(size_format(wp_max_upload_size())));
+            render_status_row(__('Permalinks', 'sentiment-headless'), get_option('permalink_structure') === ''
+                ? '<span style="color:#d63638">' . esc_html__('Plain: the REST API at /wp-json is unavailable.', 'sentiment-headless') . '</span> <a href="' . esc_url(admin_url('options-permalink.php')) . '">' . esc_html__('Change', 'sentiment-headless') . '</a>'
                 : esc_html((string) get_option('permalink_structure')));
             ?>
         </table>
@@ -174,7 +192,7 @@ function render_settings_page(): void
             <input type="hidden" name="action" value="<?php echo esc_attr(TEST_ACTION); ?>">
             <?php
             wp_nonce_field(TEST_ACTION);
-            submit_button('Send test revalidation', 'secondary', 'submit', false);
+            submit_button(__('Send test update', 'sentiment-headless'), 'secondary', 'submit', false);
             ?>
         </form>
     </div>
@@ -204,7 +222,9 @@ add_action('admin_notices', static function (): void {
     }
 
     printf(
-        '<div class="notice notice-warning"><p>SENTIMENT Headless: set the revalidation secret so the website updates when content changes. <a href="%s">Open settings</a></p></div>',
+        '<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
+        esc_html__('SENTIMENT Headless: set the revalidation secret so the website updates when content changes.', 'sentiment-headless'),
         esc_url(settings_url()),
+        esc_html__('Open settings', 'sentiment-headless'),
     );
 });

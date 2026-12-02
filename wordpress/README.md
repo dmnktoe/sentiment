@@ -2,11 +2,17 @@
 
 The SENTIMENT frontend reads its content from a headless WordPress at `admin.project-sentiment.org`. The `sentiment-headless` plugin adapts a stock WordPress for that:
 
-- adds the **Authors** field to the post sidebar (`meta.sentiment_authors` in the REST API)
+- uses the classic editor, limited to what the website renders: paragraphs, headings 2–4, bold, italic, lists, links and images, previewed in the website's typography
+- adds an **Article** box below the editor with the description (the excerpt) and the authors (`meta.sentiment_authors` in the REST API)
+- brands the backend: SENTIMENT colour scheme, login page with logo, dashboard with shortcuts and update status, "Articles" instead of "Posts", website favicon
 - redirects the public WordPress site and all permalinks to the frontend
 - tells the frontend to refresh its cache (`POST /api/revalidate`) whenever published posts, pages, categories, tags or the site title/tagline change
-- disables XML-RPC, comments, pingbacks, oEmbed, core sitemaps, the theme/plugin file editor and the public users endpoint
+- disables XML-RPC, comments, pingbacks, oEmbed, core sitemaps, post formats, the theme/plugin file editor, the Appearance menu and the public users endpoint
 - on activation, switches plain permalinks to **Post name** (the REST API at `/wp-json` needs pretty permalinks) and raises the upload limit to 64 MB through `.htaccess` on Apache with mod_php
+
+The interface is in English with German translations (`de_DE` and `de_DE_formal`) in `languages/`.
+
+`assets/admin-colors.css` is compiled from WordPress core's admin colour scheme SCSS with the settings in `wordpress/admin-colors.scss`; rebuild it with `sass` against `wp-admin/css/colors/_admin.scss` of the target WordPress version.
 
 ## Install
 
@@ -15,7 +21,7 @@ The SENTIMENT frontend reads its content from a headless WordPress at `admin.pro
 3. **Settings → SENTIMENT Headless**:
    - **Frontend URL**: defaults to `https://project-sentiment.org`.
    - **Revalidation secret**: generate with `openssl rand -hex 32`. The frontend's `CMS_REVALIDATE_SECRET` must have the same value.
-4. Click **Send test revalidation**. The status shows `OK` once the frontend accepts the secret.
+4. Click **Send test update** (German: **Test-Aktualisierung senden**). The status shows `OK` once the frontend accepts the secret.
 
 Instead of the settings page, both values can come from `wp-config.php` constants or environment variables named `SENTIMENT_FRONTEND_URL` and `SENTIMENT_REVALIDATE_SECRET`; these take precedence and lock the fields.
 
