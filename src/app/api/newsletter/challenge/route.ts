@@ -1,44 +1,23 @@
-import { createChallenge, randomInt } from 'altcha-lib';
-import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
-import { deriveHmacKeySecret } from 'altcha-lib/frameworks/shared';
 import { NextResponse } from 'next/server';
 
-import { altchaHmacSecret } from '@/constant/env';
+import { createAltchaChallenge } from '@/lib/altcha';
+
+const NO_STORE = { 'Cache-Control': 'no-store' };
 
 export async function GET() {
   try {
-    const hmacSignatureSecret = altchaHmacSecret;
-
-    if (!hmacSignatureSecret) {
+    const challenge = await createAltchaChallenge();
+    if (!challenge) {
       return NextResponse.json(
         { error: 'Server configuration error' },
-        { status: 500 },
+        { status: 500, headers: NO_STORE },
       );
     }
-
-    const hmacKeySignatureSecret =
-      await deriveHmacKeySecret(hmacSignatureSecret);
-
-    const challenge = await createChallenge({
-      algorithm: 'PBKDF2/SHA-256',
-      cost: 5_000,
-      counter: randomInt(5_000, 10_000),
-      deriveKey,
-      hmacSignatureSecret,
-      hmacKeySignatureSecret,
-      expiresAt: new Date(Date.now() + 5 * 60 * 1000),
-    });
-
-    return NextResponse.json(challenge, {
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-        Pragma: 'no-cache',
-      },
-    });
+    return NextResponse.json(challenge, { headers: NO_STORE });
   } catch {
     return NextResponse.json(
       { error: 'Failed to generate challenge' },
-      { status: 500 },
+      { status: 500, headers: NO_STORE },
     );
   }
 }

@@ -52,9 +52,9 @@ export default function CookiePolicy() {
           <Paragraph>
             For strictly necessary cookies we rely on our legitimate interest in
             operating this website (Art. 6 (1) lit. f GDPR, § 25 (2) No. 2
-            TTDSG). All other cookies are only set after you have actively
+            TDDDG). All other cookies are only set after you have actively
             consented via our cookie dialog (Art. 6 (1) lit. a GDPR, § 25 (1)
-            TTDSG). You can withdraw your consent at any time with effect for
+            TDDDG). You can withdraw your consent at any time with effect for
             the future.
           </Paragraph>
 

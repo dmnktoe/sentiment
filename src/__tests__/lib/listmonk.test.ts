@@ -1,106 +1,199 @@
 /**
  * @jest-environment node
  */
+import { ListmonkError, listmonkRequest, subscribe } from '@/lib/listmonk';
 
 jest.mock('@/constant/env', () => ({
-  get listmonkBaseUrl() {
-    return process.env.LISTMONK_BASE_URL;
-  },
-  get listmonkApiUser() {
-    return process.env.LISTMONK_API_USER;
-  },
-  get listmonkApiKey() {
-    return process.env.LISTMONK_API_KEY;
-  },
+  listmonkBaseUrl: 'https://listmonk.test/',
+  listmonkApiUser: 'api',
+  listmonkApiKey: 'secret',
 }));
 
-import {
-  createSubscriber,
-  ListmonkError,
-  listmonkRequest,
-} from '@/lib/listmonk';
+const fetchMock = jest.fn();
 
-describe('listmonk client', () => {
-  beforeEach(() => {
-    jest.resetAllMocks();
-    global.fetch = jest.fn() as jest.Mock;
-    process.env.LISTMONK_BASE_URL = 'https://newsletter.project-sentiment.org';
-    process.env.LISTMONK_API_USER = 'auth';
-    process.env.LISTMONK_API_KEY = 'test-key';
+function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function existing(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 42,
+    email: 'jane@example.com',
+    status: 'enabled',
+    lists: [],
+    ...overrides,
+  };
+}
+
+function calls() {
+  return fetchMock.mock.calls.map(([url, init]) => ({
+    url: String(url),
+    method: init?.method ?? 'GET',
+    body: init?.body ? JSON.parse(init.body) : undefined,
+  }));
+}
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  global.fetch = fetchMock;
+});
+
+describe('listmonkRequest', () => {
+  it('authenticates with basic auth and unwraps data', async () => {
+    fetchMock.mockResolvedValue(json(200, { data: { ok: true } }));
+
+    await expect(listmonkRequest('/api/health')).resolves.toEqual({ ok: true });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://listmonk.test/api/health');
+    expect(init.headers.Authorization).toBe(
+      `Basic ${Buffer.from('api:secret').toString('base64')}`,
+    );
+    expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
-  afterEach(() => {
-    delete process.env.LISTMONK_BASE_URL;
-    delete process.env.LISTMONK_API_USER;
-    delete process.env.LISTMONK_API_KEY;
-  });
+  it('throws a ListmonkError with status and body', async () => {
+    fetchMock.mockResolvedValue(json(403, { message: 'forbidden' }));
 
-  it('adds Basic auth header and parses {data}', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      headers: new Headers({ 'content-type': 'application/json' }),
-      json: async () => ({ data: { ok: true } }),
+    await expect(listmonkRequest('/api/subscribers')).rejects.toMatchObject({
+      name: 'ListmonkError',
+      status: 403,
+      responseBody: { message: 'forbidden' },
     });
-
-    const res = await listmonkRequest<{ ok: boolean }>('/api/health', {
-      method: 'GET',
-    });
-
-    expect(res).toEqual({ ok: true });
-    const [, init] = (global.fetch as jest.Mock).mock.calls[0];
-    expect(init.headers.Authorization).toMatch(/^Basic\s+/);
-    expect(init.headers.Accept).toBe('application/json');
   });
+});
 
-  it('throws ListmonkError with body on non-ok', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-      statusText: 'Internal Server Error',
-      headers: new Headers({ 'content-type': 'application/json' }),
-      json: async () => ({ error: 'boom' }),
-      text: async () => 'boom',
-    });
+describe('subscribe', () => {
+  it('creates a new subscriber with an unconfirmed subscription', async () => {
+    fetchMock.mockResolvedValue(json(200, { data: existing() }));
 
-    try {
-      await listmonkRequest('/api/health');
-      throw new Error('Expected listmonkRequest to throw');
-    } catch (e) {
-      expect(e).toBeInstanceOf(ListmonkError);
-      const err = e as ListmonkError;
-      expect(err.status).toBe(500);
-      expect(err.responseBody).toEqual({ error: 'boom' });
-    }
-  });
+    await expect(subscribe('jane@example.com', 3)).resolves.toBe('created');
 
-  it('createSubscriber posts expected body', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      statusText: 'OK',
-      headers: new Headers({ 'content-type': 'application/json' }),
-      json: async () => ({
-        data: {
-          id: 1,
-          uuid: 'u',
-          email: 'a@b.c',
-          name: 'a@b.c',
+    expect(calls()).toEqual([
+      {
+        url: 'https://listmonk.test/api/subscribers',
+        method: 'POST',
+        body: {
+          email: 'jane@example.com',
           status: 'enabled',
+          lists: [3],
+          preconfirm_subscriptions: false,
+        },
+      },
+    ]);
+  });
+
+  it('re-adds an existing subscriber and sends a new opt-in mail', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(409, { message: 'E-mail already exists' }))
+      .mockResolvedValueOnce(
+        json(200, {
+          data: {
+            results: [
+              existing({
+                lists: [{ id: 3, subscription_status: 'unsubscribed' }],
+              }),
+            ],
+          },
+        }),
+      )
+      .mockResolvedValueOnce(json(200, { data: true }))
+      .mockResolvedValueOnce(json(200, { data: true }));
+
+    await expect(subscribe('jane@example.com', 3)).resolves.toBe(
+      'resubscribed',
+    );
+
+    const [, lookup, add, optin] = calls();
+    expect(new URL(lookup.url).searchParams.get('search')).toBe(
+      '^jane@example\\.com$',
+    );
+    expect(add).toEqual({
+      url: 'https://listmonk.test/api/subscribers/lists',
+      method: 'PUT',
+      body: {
+        ids: [42],
+        action: 'add',
+        target_list_ids: [3],
+        status: 'unconfirmed',
+      },
+    });
+    expect(optin).toMatchObject({
+      url: 'https://listmonk.test/api/subscribers/42/optin',
+      method: 'POST',
+    });
+  });
+
+  it('escapes regular expression characters in the lookup', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(409, {}))
+      .mockResolvedValueOnce(
+        json(200, {
+          data: {
+            results: [
+              existing({ email: 'a+b@example.com' }),
+              existing({ id: 7, email: 'other@example.com' }),
+            ],
+          },
+        }),
+      )
+      .mockImplementation(async () => json(200, { data: true }));
+
+    await subscribe('a+b@example.com', 3);
+
+    const [, lookup, add] = calls();
+    expect(new URL(lookup.url).searchParams.get('search')).toBe(
+      '^a\\+b@example\\.com$',
+    );
+    expect(add.body.ids).toEqual([42]);
+  });
+
+  it('leaves confirmed subscriptions untouched', async () => {
+    fetchMock.mockResolvedValueOnce(json(409, {})).mockResolvedValueOnce(
+      json(200, {
+        data: {
+          results: [
+            existing({ lists: [{ id: 3, subscription_status: 'confirmed' }] }),
+          ],
         },
       }),
-    });
-
-    await createSubscriber({ email: 'a@b.c', listIds: [1] });
-
-    const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
-    expect(url).toBe(
-      'https://newsletter.project-sentiment.org/api/subscribers',
     );
-    expect(init.method).toBe('POST');
-    const body = JSON.parse(init.body);
-    expect(body.email).toBe('a@b.c');
-    expect(body.lists).toEqual([1]);
+
+    await expect(subscribe('jane@example.com', 3)).resolves.toBe(
+      'already-confirmed',
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('never re-subscribes blocklisted addresses', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(409, {}))
+      .mockResolvedValueOnce(
+        json(200, { data: { results: [existing({ status: 'blocklisted' })] } }),
+      );
+
+    await expect(subscribe('jane@example.com', 3)).resolves.toBe('blocklisted');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails when an existing subscriber is not visible to the API user', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(409, {}))
+      .mockResolvedValueOnce(json(200, { data: { results: [] } }));
+
+    await expect(subscribe('jane@example.com', 3)).rejects.toThrow(
+      'not visible to the API user',
+    );
+  });
+
+  it('propagates other listmonk errors', async () => {
+    fetchMock.mockImplementation(async () => json(500, { message: 'boom' }));
+
+    await expect(subscribe('jane@example.com', 3)).rejects.toBeInstanceOf(
+      ListmonkError,
+    );
   });
 });

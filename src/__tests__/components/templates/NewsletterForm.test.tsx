@@ -2,7 +2,13 @@
  * Tests for newsletter form component
  * Tests form structure, validation, and integration patterns
  */
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import type { ImgHTMLAttributes } from 'react';
 
 import { NewsletterForm } from '@/components/templates/NewsletterForm';
@@ -329,6 +335,112 @@ describe('NewsletterForm Component', () => {
       // Check for privacy link existing
       const privacyLink = screen.getByRole('link', { name: /Privacy Policy/i });
       expect(privacyLink).toBeInTheDocument();
+    });
+  });
+
+  describe('Bot protection and error handling', () => {
+    const resetWidget = jest.fn();
+    const payload = btoa(
+      JSON.stringify({
+        challenge: { parameters: { nonce: 'n' }, signature: 's' },
+        solution: { counter: 1, derivedKey: 'k' },
+      }),
+    ).padEnd(120, '=');
+
+    beforeAll(() => {
+      customElements.define(
+        'altcha-widget',
+        class extends HTMLElement {
+          reset = resetWidget;
+        },
+      );
+    });
+
+    async function renderVerifiedForm() {
+      await act(async () => {
+        render(<NewsletterForm />);
+      });
+      await waitFor(() =>
+        expect(screen.queryByText(/bot protection loading/i)).toBeNull(),
+      );
+      const widget = document.querySelector('altcha-widget')!;
+      await act(async () => {
+        widget.dispatchEvent(
+          new CustomEvent('statechange', {
+            detail: { state: 'verified', payload },
+          }),
+        );
+      });
+      fireEvent.change(screen.getByPlaceholderText(/your@email/i), {
+        target: { value: 'test@example.com' },
+      });
+      fireEvent.click(screen.getByRole('checkbox'));
+    }
+
+    beforeEach(() => {
+      resetWidget.mockClear();
+    });
+
+    it('starts solving when the form receives focus', async () => {
+      await act(async () => {
+        render(<NewsletterForm />);
+      });
+
+      expect(document.querySelector('altcha-widget')).toHaveAttribute(
+        'auto',
+        'onfocus',
+      );
+    });
+
+    it('resets the single-use challenge after a failed submission', async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: false,
+        json: () => Promise.resolve({ error: 'Bot verification failed' }),
+      });
+      await renderVerifiedForm();
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /subscribe now/i }));
+      });
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Bot verification failed',
+      );
+      expect(resetWidget).toHaveBeenCalled();
+    });
+
+    it('resets the challenge after a successful submission', async () => {
+      await renderVerifiedForm();
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /subscribe now/i }));
+      });
+
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        /check your email inbox/i,
+      );
+      expect(resetWidget).toHaveBeenCalled();
+    });
+
+    it('links field errors to their inputs', async () => {
+      await act(async () => {
+        render(<NewsletterForm />);
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /subscribe now/i }));
+      });
+
+      const email = screen.getByLabelText(/email address/i);
+      await waitFor(() =>
+        expect(email).toHaveAttribute('aria-describedby', 'email-error'),
+      );
+      expect(document.getElementById('email-error')).toBeInTheDocument();
+      expect(screen.getByRole('checkbox')).toHaveAttribute(
+        'aria-describedby',
+        'privacy-error',
+      );
+      expect(document.getElementById('privacy-error')).toBeInTheDocument();
     });
   });
 });
