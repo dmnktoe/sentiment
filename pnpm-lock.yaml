@@ -9,20 +9,20 @@ importers:
   .:
     dependencies:
       '@c15t/integrations':
-        specifier: 3.2.2
-        version: 3.2.2(typescript@6.0.3)
+        specifier: 3.3.0
+        version: 3.3.0(typescript@6.0.3)
       '@hookform/resolvers':
         specifier: 5.9.2
         version: 5.9.2(@sinclair/typebox@0.34.52)(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(valibot@1.4.2(typescript@6.0.3))(zod@4.6.7)
       altcha:
-        specifier: 3.5.0
-        version: 3.5.0
+        specifier: 3.7.0
+        version: 3.7.0
       altcha-lib:
-        specifier: 2.8.0
-        version: 2.8.0
+        specifier: 2.10.0
+        version: 2.10.0
       c15t:
-        specifier: 3.2.2
-        version: 3.2.2(jiti@2.7.0)(magic-string@1.4.5)(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+        specifier: 3.3.0
+        version: 3.3.0(jiti@2.7.0)(magic-string@1.4.5)(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       clsx:
         specifier: 2.1.1
         version: 2.1.1
@@ -33,8 +33,8 @@ importers:
         specifier: 6.1.10
         version: 6.1.10(@types/react@19.3.0)(react@19.3.1)
       lucide-react:
-        specifier: 1.72.0
-        version: 1.72.0(@types/react@19.3.0)(react@19.3.1)
+        specifier: 1.84.0
+        version: 1.84.0(@types/react@19.3.0)(react@19.3.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -54,8 +54,8 @@ importers:
         specifier: 7.92.0
         version: 7.92.0(@types/react@19.3.0)(react@19.3.1)
       tailwind-merge:
-        specifier: 3.7.0
-        version: 3.7.0
+        specifier: 3.7.1
+        version: 3.7.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -341,11 +341,11 @@ packages:
   '@bcoe/v8-coverage@0.2.3':
     resolution: {integrity: sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==}
 
-  '@c15t/astro@3.2.2':
-    resolution: {integrity: sha512-gQE8afFIfYwUZ9MFOJVXdDMgeIAk3gSQMhu4WRvRGU1JlRpnkUEKvDa9hBpnKWlHvgLtl376P0MBFe/z23/Eow==}
+  '@c15t/astro@3.3.0':
+    resolution: {integrity: sha512-ht2Ub6CETAj/PjyHPUBlVRTX2oHKHJ0yInynKJk1RlgnJxAnVFttzjBa7oL0m0kPZPGpRN0Dx/oL0NQ0XgkW1g==}
     peerDependencies:
-      '@c15t/react': ^3.2.2
-      '@c15t/vue': ^3.2.2
+      '@c15t/react': ^3.3.0
+      '@c15t/vue': ^3.3.0
       astro: ^5.0.0 || ^6.0.0 || ^7.0.0
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
@@ -367,20 +367,20 @@ packages:
       vue:
         optional: true
 
-  '@c15t/core@3.2.2':
-    resolution: {integrity: sha512-GqMuXlTUqz8CHUvuof8+boAi0o4b/Qmhuh599gB05EerWzU78TywVqEOT48ymEhzZHMiPwhZO8J29nVm91kdVA==}
+  '@c15t/core@3.3.0':
+    resolution: {integrity: sha512-kHhGEXObi6+oag7sY7KRXU2pArPVSrhkm8PnAw4JlJz8q/6uVC46bjm1m2G7USbAqORbyeg4o305WNTgq8oA7w==}
 
-  '@c15t/dev-tools@3.2.2':
-    resolution: {integrity: sha512-K+yO0sF77b4s8UlSMU788huSU7M1KMzWJi4LiJk0GTLU1UcJUBMH/cLA4+xSTRVP6QRCG9EW+mrQQTZfKh4qJw==}
+  '@c15t/dev-tools@3.3.0':
+    resolution: {integrity: sha512-3Yn+DFxZ8h1NPtlOOHGv4E0ZLD+dyFpo4Kr9v5764deL1UsKK+il/HufqOyb6XX9R7EhBLdulhuBC21yvCZWuQ==}
 
-  '@c15t/iab@3.2.2':
-    resolution: {integrity: sha512-67Cun+PxdJPYHMuSgZHrje88XtqokDF7s3P18r00vTPl+aoQfpr1qGanFFmGXLAP3zjt1JAJr67Nw33+RzhNnw==}
+  '@c15t/iab@3.3.0':
+    resolution: {integrity: sha512-siEjNFZzWtn/o5G6gzXGZ+z7dIzXlZD6usfgwCiX02sg1SnTyK3Yzqka5BVRRcRTKuQpFz9r79jjXfjiWTY86g==}
 
-  '@c15t/integrations@3.2.2':
-    resolution: {integrity: sha512-XZ15go4p8uxycLaOMcXz/wYlOcBGrLn14oDNm7pF3QPBgMKAkKDrWSZUixYvU7T/NzvcIvUHBBTCc5deqjz50Q==}
+  '@c15t/integrations@3.3.0':
+    resolution: {integrity: sha512-CstOCYVnEsRSzDJtYHPalxtqKC6AYysmd41bQj1Ocfg+9MtP7c7p/1G20NS9sXTWZ3c6z9rzsTkXKVwqfCRb8w==}
 
-  '@c15t/nextjs@3.2.2':
-    resolution: {integrity: sha512-eSTprkXK+3PMu4KDlZLocQlrYMyLlthFZ+3MqfO1lD9ejkQAnH+EeOxPUM+RSRdJwcneydYlw3PRth0SoRfwuw==}
+  '@c15t/nextjs@3.3.0':
+    resolution: {integrity: sha512-MglHnEktOXPxhOHif5UKuORcSvL6u5C73Cl6MEBhVIcv9Rw+vSqFFO7LR24L1pBaSyshw1I9rgPcULwypqjGVA==}
     peerDependencies:
       next: ^15.0.0 || ^16.0.0
       react: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
@@ -393,8 +393,8 @@ packages:
       react-dom:
         optional: true
 
-  '@c15t/react@3.2.2':
-    resolution: {integrity: sha512-afO5v1F/N4ZGGrZhPZd3y+boQMWKKRMfbM4x5YthlP69bXL7smKRQV9YY2QOxm/9BqLUCqDWD0Y3be3n4kqJ0g==}
+  '@c15t/react@3.3.0':
+    resolution: {integrity: sha512-lJLVVTjT9DkVgsF6Tue4mQJtMxVtTQyrqFfJNfXq7tEEcfGsgTZMVDEJF86CSmDPwlhPXa0P6hLd8h2q8eDMwg==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
       react-dom: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
@@ -404,11 +404,11 @@ packages:
       react-dom:
         optional: true
 
-  '@c15t/schema@3.1.3':
-    resolution: {integrity: sha512-ZRa32yJgblybMF4SZQItPgRdMU+wRxu5NFYcg6vJHHhiWkutXszF8DZYmUrAzv/AtUcoxaftyVQd6s5ZksTRwg==}
+  '@c15t/schema@3.2.0':
+    resolution: {integrity: sha512-nID9YMb1cta+UUvqAiq4khyU8eszqc9oCD66Qfz3ISabwghVhRgP8+pfeeno8f0183DAZnjf115JUfJIFrtxng==}
 
-  '@c15t/svelte@3.2.2':
-    resolution: {integrity: sha512-WIM7JC63q27InzldRfVz0OJj2/bFxrnAdcBjufNySYBEVjgrtohUmiJk4r+cvEQpHRF3sfiOH4ZPlZb0BNkbAg==}
+  '@c15t/svelte@3.3.0':
+    resolution: {integrity: sha512-UlgVK6Zu5HUzeDLzjrb6TuCyY8fRqEFeIug7BXwDbD5xbV2S0jHFWX95LiYTdC6DyY7UKoKEFl/Lb1Ql/1iqDw==}
     peerDependencies:
       '@sveltejs/kit': ^2.63.0 || ^3.0.0
       svelte: ^5.20.0
@@ -418,8 +418,8 @@ packages:
       svelte:
         optional: true
 
-  '@c15t/tanstack-start@3.2.2':
-    resolution: {integrity: sha512-k2qaYR+ckMxbI6y9NrZ1eZLK8KPFikyCsGxvlTtPAeAIq0WYmRIBcUMDohqtjEpUhS25kiGKY3+tWxx+lnI9TQ==}
+  '@c15t/tanstack-start@3.3.0':
+    resolution: {integrity: sha512-yrp/pYcL7sPihKNiGS2F89S8Hancpm5UU7Bvf/UdoU+zlZGzKSTRgXC8bZyHhYmqr1ar2FFOGnZuXJS25zWk1A==}
     peerDependencies:
       '@tanstack/react-router': ^1.170.41
       '@tanstack/react-start': ^1.168.60
@@ -438,13 +438,13 @@ packages:
   '@c15t/translations@3.2.2':
     resolution: {integrity: sha512-hjtwHbyOFtbG0iEIBmgiyZH1fQpxxnKR4voQTywZD+uKd0Vb1asgzb27WcL+Dua3pBcNFw0nbH6KTxwe+d3vHg==}
 
-  '@c15t/ui@3.1.2':
-    resolution: {integrity: sha512-xo758DbRhhlXAGLVRkwdgA6Ke6Zzx+C9EKt28a2WnVMXqXR+FyUy3ko4OE0CVgiBB8zYvCbJupGA2NrN7uZvsg==}
+  '@c15t/ui@3.2.0':
+    resolution: {integrity: sha512-xyVRSVs4F1UvU3T/5nWJD5wcAZsHfcq6pX4LgAzGnfiopbelYHDWpEV1/sd8+1Krj/xrNyoZUrxQThksuAshEQ==}
 
-  '@c15t/vue@3.2.2':
-    resolution: {integrity: sha512-XT7Ri8FVmw63MgD9kYF+84eIAlaeBdCht9N3M8/5TsguGY/TwnZcH3SyPBipi9MGf1j/UxOVpitX1LPA6D8Bxg==}
+  '@c15t/vue@3.3.0':
+    resolution: {integrity: sha512-qQ0rkNV7A5dgQIyZYEKGe1kOT7Zf+ulVpEzYP6kjcinH5GGQn7R9Hb3ay7Wj0ejgHWqslyv59YLdjGJGYnnfGA==}
     peerDependencies:
-      nuxt: ^3.0.0 || ^4.0.0
+      nuxt: ^3.0.0 || ^4.0.0 || ^5.0.0-0
       vue: ^3.5.39 || ^3.6.0-0
     peerDependenciesMeta:
       nuxt:
@@ -1648,8 +1648,8 @@ packages:
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
-  altcha-lib@2.8.0:
-    resolution: {integrity: sha512-at1DAqS8u6Z+XbPV2xQd/oATDTxYN83gITqIfsCSz7a2ENqUNIvn9h9xPuAbjeQ3JFqrW8KCjinphhm+bUrRzQ==}
+  altcha-lib@2.10.0:
+    resolution: {integrity: sha512-g0XjY95BVYGbXlgbX32jH7uraoKr/ZA5ePf5mWdX8KJXX+8p5mZiEmvzaSUSE3DBv1AZxNqhE9hCz8xEAyc/oQ==}
     hasBin: true
     peerDependencies:
       '@fastify/cookie': ^11.0.0
@@ -1696,8 +1696,8 @@ packages:
       hono:
         optional: true
 
-  altcha@3.5.0:
-    resolution: {integrity: sha512-wBXNK1bBeWs/XTOZiyE3JQvRNECgFKYEJqcPxFW7tFd7ErG62yQmMlRasygZrza3zyNTTuon3BfMF/PcBcepcw==}
+  altcha@3.7.0:
+    resolution: {integrity: sha512-YeFKA/gl7Lf83MtjfZ2KtXPxWSyuexUQKqo+HzRLzEspI2rrLFaipFvwys0GOfkmFCU0KQ/cmez9Bk3xM8GQHQ==}
 
   ansi-escapes@4.3.2:
     resolution: {integrity: sha512-gKXj5ALrKWQLsYG9jlTRmR/xKluxHV+Z9QEwNIgCfM1/uwPMCuzVVnh5mwTd+OuBZcwSIMbqssNWRm1lE51QaQ==}
@@ -1857,8 +1857,8 @@ packages:
   bser@2.1.2:
     resolution: {integrity: sha512-V2o8YS2EhrKMO9AumnkK0ynynfFlsajpYupwq7S46H5mhcanwxDkNTw3K67wPIcKTH1ffkA4vhMOtAc7gRmPZw==}
 
-  c15t@3.2.2:
-    resolution: {integrity: sha512-nFfawzWCX2Odu3cHLfJYrQUwh2dbn9LNDYwhZseH+O1LMTQOEUZF+Y0+5jhF8oyRx2hpQ5qpg9RAzOmRtEVYUA==}
+  c15t@3.3.0:
+    resolution: {integrity: sha512-OP01toFotb8XTKYoXgRcewe/Lhzg6l6RywQ+8MU6JOaKNHsauGkkV6T62MM3dERLFczTU6O4Zz2DUuj7pq0p1g==}
 
   cacheable@2.5.0:
     resolution: {integrity: sha512-60cyAOytib/OzBw1JNSoSV/boK1AtHryDIjvVBk7XbN4ugfkM3+Sry7fEjNgPMGgOjuaZPAp8ruZ0Cxafwyq9g==}
@@ -3122,8 +3122,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.72.0:
-    resolution: {integrity: sha512-fbF5i1GU8GODETa3Q7rXqrJrcx3iPYrQtxthom103zGx+Z0BGwKYAW9s+9435ohYJ7hQm0av0PoZcqI1CRwNrg==}
+  lucide-react@1.84.0:
+    resolution: {integrity: sha512-kTIK/SVxMHW/d7hpjgleufRON3s6iWOvv7w9C8AeGQDYM4tDyWp58xltDHzlh7+x2uydNevrr7FgiAv0/dynLA==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -3816,8 +3816,8 @@ packages:
     resolution: {integrity: sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
-  tailwind-merge@3.7.0:
-    resolution: {integrity: sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA==}
+  tailwind-merge@3.7.1:
+    resolution: {integrity: sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -4291,55 +4291,55 @@ snapshots:
 
   '@bcoe/v8-coverage@0.2.3': {}
 
-  '@c15t/astro@3.2.2(@c15t/react@3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@c15t/vue@3.2.2(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@c15t/astro@3.3.0(@c15t/react@3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@c15t/vue@3.3.0(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/iab': 3.2.2(typescript@6.0.3)
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
-      '@c15t/svelte': 3.2.2(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/iab': 3.3.0(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
+      '@c15t/svelte': 3.3.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
-      '@c15t/ui': 3.1.2(typescript@6.0.3)
+      '@c15t/ui': 3.2.0(typescript@6.0.3)
     optionalDependencies:
-      '@c15t/react': 3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@c15t/vue': 3.2.2(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3)
+      '@c15t/react': 3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@c15t/vue': 3.3.0(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@sveltejs/kit'
       - typescript
 
-  '@c15t/core@3.2.2(typescript@6.0.3)':
+  '@c15t/core@3.3.0(typescript@6.0.3)':
     dependencies:
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/dev-tools@3.2.2(typescript@6.0.3)':
+  '@c15t/dev-tools@3.3.0(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/iab@3.2.2(typescript@6.0.3)':
+  '@c15t/iab@3.3.0(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
       '@iabtechlabtcf/core': 1.5.22
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/integrations@3.2.2(typescript@6.0.3)':
+  '@c15t/integrations@3.3.0(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/nextjs@3.2.2(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@c15t/nextjs@3.3.0(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/react': 3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/react': 3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
     optionalDependencies:
       next: 16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4348,14 +4348,14 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/react@3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@c15t/react@3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/dev-tools': 3.2.2(typescript@6.0.3)
-      '@c15t/iab': 3.2.2(typescript@6.0.3)
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/dev-tools': 3.3.0(typescript@6.0.3)
+      '@c15t/iab': 3.3.0(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
-      '@c15t/ui': 3.1.2(typescript@6.0.3)
+      '@c15t/ui': 3.2.0(typescript@6.0.3)
       '@types/google.maps': 3.65.3
     optionalDependencies:
       react: 19.3.1
@@ -4363,7 +4363,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/schema@3.1.3(typescript@6.0.3)':
+  '@c15t/schema@3.2.0(typescript@6.0.3)':
     dependencies:
       '@c15t/translations': 3.2.2
       base-x: 5.0.1
@@ -4371,24 +4371,24 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/svelte@3.2.2(typescript@6.0.3)':
+  '@c15t/svelte@3.3.0(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/dev-tools': 3.2.2(typescript@6.0.3)
-      '@c15t/iab': 3.2.2(typescript@6.0.3)
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/dev-tools': 3.3.0(typescript@6.0.3)
+      '@c15t/iab': 3.3.0(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
-      '@c15t/ui': 3.1.2(typescript@6.0.3)
+      '@c15t/ui': 3.2.0(typescript@6.0.3)
       clsx: 2.1.1
       esm-env: 1.2.2
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/tanstack-start@3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@c15t/tanstack-start@3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/react': 3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/react': 3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
     optionalDependencies:
       react: 19.3.1
@@ -4398,21 +4398,21 @@ snapshots:
 
   '@c15t/translations@3.2.2': {}
 
-  '@c15t/ui@3.1.2(typescript@6.0.3)':
+  '@c15t/ui@3.2.0(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
     transitivePeerDependencies:
       - typescript
 
-  '@c15t/vue@3.2.2(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3)':
+  '@c15t/vue@3.3.0(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3)':
     dependencies:
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/dev-tools': 3.2.2(typescript@6.0.3)
-      '@c15t/iab': 3.2.2(typescript@6.0.3)
-      '@c15t/schema': 3.1.3(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/dev-tools': 3.3.0(typescript@6.0.3)
+      '@c15t/iab': 3.3.0(typescript@6.0.3)
+      '@c15t/schema': 3.2.0(typescript@6.0.3)
       '@c15t/translations': 3.2.2
-      '@c15t/ui': 3.1.2(typescript@6.0.3)
+      '@c15t/ui': 3.2.0(typescript@6.0.3)
       '@nuxt/kit': 4.6.4(jiti@2.7.0)(magic-string@1.4.5)
       defu: 6.1.7
       ufo: 1.6.4
@@ -5535,9 +5535,9 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  altcha-lib@2.8.0: {}
+  altcha-lib@2.10.0: {}
 
-  altcha@3.5.0:
+  altcha@3.7.0:
     dependencies:
       hash-wasm: 4.13.0
 
@@ -5744,16 +5744,16 @@ snapshots:
     dependencies:
       node-int64: 0.4.0
 
-  c15t@3.2.2(jiti@2.7.0)(magic-string@1.4.5)(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3):
+  c15t@3.3.0(jiti@2.7.0)(magic-string@1.4.5)(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3):
     dependencies:
-      '@c15t/astro': 3.2.2(@c15t/react@3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@c15t/vue@3.2.2(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@c15t/core': 3.2.2(typescript@6.0.3)
-      '@c15t/nextjs': 3.2.2(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@c15t/react': 3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@c15t/svelte': 3.2.2(typescript@6.0.3)
-      '@c15t/tanstack-start': 3.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@c15t/ui': 3.1.2(typescript@6.0.3)
-      '@c15t/vue': 3.2.2(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3)
+      '@c15t/astro': 3.3.0(@c15t/react@3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@c15t/vue@3.3.0(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@c15t/core': 3.3.0(typescript@6.0.3)
+      '@c15t/nextjs': 3.3.0(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@playwright/test@1.65.0)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@c15t/react': 3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@c15t/svelte': 3.3.0(typescript@6.0.3)
+      '@c15t/tanstack-start': 3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@c15t/ui': 3.2.0(typescript@6.0.3)
+      '@c15t/vue': 3.3.0(jiti@2.7.0)(magic-string@1.4.5)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@nuxt/schema'
       - '@sveltejs/kit'
@@ -7345,7 +7345,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.72.0(@types/react@19.3.0)(react@19.3.1):
+  lucide-react@1.84.0(@types/react@19.3.0)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -8023,7 +8023,7 @@ snapshots:
       '@dual-bundle/import-meta-resolve': 4.2.1
       '@pkgr/core': 0.3.6
 
-  tailwind-merge@3.7.0: {}
+  tailwind-merge@3.7.1: {}
 
   tailwindcss@4.3.5: {}
 
